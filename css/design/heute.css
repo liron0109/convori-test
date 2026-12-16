@@ -1,0 +1,837 @@
+/* ==========================================================================
+   IMPULS · Paket „heute“
+   Der Reiter „Heute“ ist eine Auslage wie am Spieltisch. Für ihn gibt es im
+   Mockup keine eigene Szene; er ist deshalb ganz aus den Teilen des Systems
+   gebaut und folgt dem Aufbau der Szenen „Spielen“ und „Am Tisch“:
+     .held                 Kopf mit Etikett, großer Zeile und Unterzeile
+     .probe__kopf          Abschnittstitel mit Unterzeile
+     .karte                jeder Impuls ist eine Karte (Index, Titel, kf, Fuß)
+     .kartenplatz + .lasche   die Anschlussfrage hängt als Zuglasche darunter
+     .buehne + .tableau    Karte links, „Dein Zug“ rechts
+     .zettel               alles, was man sagt oder schreibt, ist handgeschrieben
+     .stempel              abgehakt wird gestempelt
+     .rundenleiste, .rang__bahn + .stein, .pille   der Stand der Daily Challenge
+   Hier steht nur die Anordnung und was „Heute“ darüber hinaus braucht:
+   das Kalenderblatt, der Merker (Stern) und die Schreibzeilen. Nur Systemvariablen.
+   ========================================================================== */
+
+/* ---------- Seitenrahmen: so breit wie die Startseite ---------- */
+body[data-active-tab='heute'] .app-shell,
+body[data-active-tab='heute'] .header-inner {
+  max-width: 1680px;
+}
+
+.today-container {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 5vw, 68px);
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: 0 max(0px, calc(var(--rand) - 24px)) 40px;
+}
+
+/* ---------- Kopf ---------- */
+.heute-held {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 0;
+  padding: 16px 0 0;
+}
+
+.heute-leiste {
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin-top: 30px;
+}
+
+.heute-leiste .rundenleiste__karten {
+  align-items: center;
+}
+
+.heute-leiste .rundenleiste__k {
+  cursor: pointer;
+  transition: translate 0.2s var(--feder), rotate 0.2s var(--feder), opacity 0.2s;
+}
+
+.heute-leiste .rundenleiste__k:hover {
+  translate: 0 -5px;
+  rotate: -4deg;
+  opacity: 1;
+}
+
+.heute-leiste .rundenleiste__k:nth-child(3) {
+  margin-right: 8px;
+}
+
+/* In den kleinen Karten steht die reine Silhouette der Kartenfarbe. */
+.heute-leiste .z-k,
+.heute-stand .z-k {
+  display: inline;
+}
+
+.heute-leiste .z-f,
+.heute-stand .z-f {
+  display: none;
+}
+
+/* Kalenderblatt: ein abgerissenes Blatt vom Block, gebaut wie der Zettel. */
+.kalender {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: clamp(150px, 15.5vw, 216px);
+  margin-right: clamp(0px, 5vw, 90px);
+  padding-bottom: 16px;
+  border-radius: 3px 3px 14px 14px;
+  background: var(--zettel);
+  color: var(--tinte);
+  rotate: 5deg;
+  box-shadow: 0 4px 0 #d9cfb8, 0 20px 20px -13px rgb(var(--schatten) / 0.5);
+}
+
+.kalender::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5px;
+  height: 6px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--zinnober) 50%) 0 0 / 10px 10px repeat-x,
+    linear-gradient(225deg, transparent 50%, var(--zinnober) 50%) 0 0 / 10px 10px repeat-x;
+}
+
+.kalender__tag {
+  width: 100%;
+  padding: 11px 8px 10px;
+  border-radius: 3px 3px 0 0;
+  background: var(--zinnober);
+  color: var(--tinte);
+  text-align: center;
+}
+
+.kalender__zahl {
+  margin-top: 12px;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(76px, 8.6vw, 128px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kalender__monat {
+  margin-top: 9px;
+  color: rgba(21, 22, 43, 0.6);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- Abschnitte ---------- */
+.heute-block {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  min-width: 0;
+  scroll-margin-top: 18px;
+}
+
+.heute-block > .probe__kopf {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.heute-paar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 44px clamp(26px, 4vw, 70px);
+}
+
+/* ---------- Gesprächseinstiege: drei Karten, darunter die Lasche ---------- */
+.heute-ebenen {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.heute-ebenen .wahl .z {
+  font-size: 12px;
+}
+
+.einstiege {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 272px));
+  justify-content: center;
+  align-items: start;
+  gap: clamp(18px, 3.4vw, 50px);
+  width: 100%;
+}
+
+.einstieg {
+  position: relative;
+  min-width: 0;
+  transition: rotate 0.3s var(--feder), translate 0.3s var(--feder);
+}
+
+.einstieg:nth-child(1) { rotate: -2.2deg; translate: 0 7px; }
+.einstieg:nth-child(2) { rotate: 0.7deg; }
+.einstieg:nth-child(3) { rotate: 2.4deg; translate: 0 9px; }
+
+.einstieg:hover,
+.einstieg:has(.lasche[aria-expanded='true']),
+.einstieg:has(.karte.ist-verdeckt) {
+  z-index: 4;
+  rotate: 0deg;
+  translate: 0 0;
+}
+
+/* ---------- Karten-Rückseite: persönliche Notizen ---------- */
+.karte[data-starter-card]:not(.ist-verdeckt) .karte__rueck {
+  pointer-events: none;
+}
+
+.karte[data-starter-card].ist-verdeckt .karte__vorn {
+  pointer-events: none;
+}
+
+.karte[data-starter-card].ist-verdeckt .karte__rueck {
+  pointer-events: auto;
+}
+
+.heute-notiz-fuss {
+  justify-items: center;
+  margin-top: 1.4cqw;
+}
+
+.notiz-dreh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.8cqw;
+  padding: 2.2cqw 4.4cqw;
+  border-radius: 999px;
+  border: 0.48cqw solid color-mix(in oklab, currentColor 24%, transparent);
+  background: color-mix(in oklab, var(--creme) 46%, transparent);
+  color: currentColor;
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 110%;
+  font-size: 3.2cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  transition:
+    transform 0.16s var(--feder),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.notiz-dreh-btn:hover {
+  background: color-mix(in oklab, var(--creme) 74%, transparent);
+  border-color: color-mix(in oklab, currentColor 46%, transparent);
+  transform: translateY(-1px);
+}
+
+.notiz-dreh-btn:active {
+  transform: translateY(1px);
+}
+
+.notiz-dreh-btn.hat-notiz {
+  background: var(--tinte);
+  border-color: var(--tinte);
+  color: var(--sonne);
+}
+
+.notiz-dreh-btn.hat-notiz:hover {
+  background: #232544;
+  border-color: #232544;
+  color: var(--sonne);
+}
+
+.notiz-dreh-btn__icon {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.karte__notizseite {
+  background: var(--zettel);
+  color: var(--tinte);
+  --fk: #cfc5ad;
+  display: flex;
+  flex-direction: column;
+  padding: 6.4cqw 6.4cqw 5.6cqw;
+  gap: 2.8cqw;
+}
+
+[data-ausgabe='nacht'] .karte__notizseite {
+  --fk: #b8ad92;
+}
+
+.karte__notizseite::before {
+  border-color: var(--f);
+  opacity: 0.55;
+}
+
+.notiz-kopf {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  padding: 0 11cqw 2.4cqw 0;
+  border-bottom: 0.45cqw dashed rgba(21, 22, 43, 0.16);
+}
+
+.notiz-kopf__nr {
+  display: inline-grid;
+  place-items: center;
+  min-width: 7.4cqw;
+  padding: 1.1cqw 2cqw;
+  border-radius: 999px;
+  background: var(--f);
+  color: var(--auf);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-size: 3.1cqw;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.notiz-kopf__label {
+  font-size: 2.95cqw;
+  color: rgba(21, 22, 43, 0.64);
+  letter-spacing: 0.1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notiz-feld {
+  position: relative;
+  z-index: 4;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 2cqw 1.6cqw;
+  border: 0;
+  border-radius: 2.4cqw;
+  resize: none;
+  background-color: transparent;
+  background-image: radial-gradient(rgba(21, 22, 43, 0.12) 0.9px, transparent 0.9px);
+  background-size: 13px 13px;
+  background-position: 4px 4px;
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: clamp(13.5px, 5.7cqw, 16.5px);
+  line-height: 1.44;
+  color: var(--stift);
+  caret-color: var(--stift);
+  transition: background-color 0.16s ease;
+}
+
+.notiz-feld::placeholder {
+  color: rgba(29, 36, 112, 0.36);
+  font-weight: 500;
+}
+
+.notiz-feld:focus {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+.notiz-feld:focus-visible {
+  outline: 2px solid var(--f);
+  outline-offset: 1px;
+}
+
+.notiz-fuss {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding-top: 2.2cqw;
+  border-top: 0.45cqw dashed rgba(21, 22, 43, 0.14);
+}
+
+.notiz-status {
+  font-size: 2.85cqw;
+  color: rgba(21, 22, 43, 0.54);
+  letter-spacing: 0.1em;
+}
+
+.notiz-zurueck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 2cqw 3.8cqw;
+  border-radius: 999px;
+  background: var(--tinte);
+  color: var(--creme);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 110%;
+  font-size: 3.05cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  box-shadow: 0 0.6cqw 0 #000007;
+  transition: transform 0.15s var(--feder), background-color 0.15s ease;
+}
+
+.notiz-zurueck-btn:hover {
+  background: var(--zinnober);
+  transform: translateY(-1px);
+}
+
+.notiz-zurueck-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.today-container .kartenplatz > .lasche {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.today-container .lasche__text {
+  margin: 0;
+}
+
+/* ---------- Merker: der Stern als Stanzteil an der Kartenecke ---------- */
+.merker {
+  --kf: var(--creme);
+  --kk: #cfc5ad;
+  --ka: var(--tinte);
+  position: absolute;
+  z-index: 8;
+  right: -13px;
+  top: -15px;
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  rotate: 8deg;
+}
+
+.merker .z {
+  font-size: 1.15em;
+}
+
+.merker.ist-an {
+  --kf: var(--tinte);
+  --kk: #000007;
+  --ka: var(--sonne);
+}
+
+.merker.ist-neu .z {
+  animation: plopp 0.42s var(--feder) both;
+}
+
+/* ---------- Bühne: Karte links, Tableau rechts ---------- */
+.heute-buehne {
+  grid-template-columns: minmax(240px, 310px) minmax(300px, 500px);
+  gap: clamp(28px, 3.8vw, 56px);
+  align-items: start;
+}
+
+.heute-buehne .kartenplatz {
+  margin-top: 10px;
+  margin-bottom: 0;
+  rotate: calc(var(--wurf, 0deg) * 0.4);
+}
+
+.heute-buehne--kompakt {
+  grid-template-columns: minmax(190px, 236px) minmax(300px, 500px);
+  align-items: center;
+}
+
+.heute-buehne--kompakt .kartenplatz {
+  margin-top: 0;
+}
+
+.heute-buehne--klein {
+  grid-template-columns: minmax(150px, 204px) minmax(0, 400px);
+  gap: clamp(18px, 2.4vw, 30px);
+}
+
+.tableau .heute-aufgabe {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  opacity: 1;
+  text-wrap: pretty;
+}
+
+.tableau .heute-frage {
+  margin-top: 20px;
+}
+
+/* Zettel im Tableau: handgeschrieben, was man sagen oder notieren kann. */
+.tableau .heute-zettel {
+  margin-top: 18px;
+}
+
+.tableau .heute-zettel .zettel__text {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.16;
+  opacity: 1;
+}
+
+.heute-zettel .zettel__fuss {
+  min-height: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-stretch: 116%;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(21, 22, 43, 0.5);
+}
+
+.heute-radar-zettel {
+  gap: 8px;
+}
+
+.tableau .heute-radar-fokus {
+  margin: 0;
+  font-family: var(--druck);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(21, 22, 43, 0.72);
+  opacity: 1;
+}
+
+.heute-mindset .etikett {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--schrift-2);
+}
+
+.tableau .heute-mindset p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 1;
+}
+
+/* Stempel auf der Karte: ein Etikett in Creme, damit es auf jeder Druckfarbe steht. */
+.heute-stempel {
+  right: 6.5cqw;
+  top: auto;
+  bottom: 18cqw;
+  z-index: 5;
+  padding: 1.7cqw 3.8cqw 2.1cqw;
+  border: 1.15cqw solid var(--tinte);
+  border-radius: 3cqw;
+  background: var(--creme);
+  color: var(--tinte);
+  font-size: 7.6cqw;
+  text-transform: uppercase;
+  mix-blend-mode: normal;
+  box-shadow: 0 0.9cqw 0 rgba(0, 0, 0, 0.22);
+}
+
+/* Eine neu gegebene Karte (anderer Tageskontext) landet. */
+.heute-gegeben {
+  --wurf: -7deg;
+  animation: landen 0.55s var(--feder) backwards;
+}
+
+.today-container .knopf.ist-neu .z {
+  animation: plopp 0.42s var(--feder) both;
+}
+
+/* ---------- Tägliche Top 3: Schreibzeilen auf dem Zettel ---------- */
+.top3-zettel {
+  gap: 2px;
+  padding: 12px 15px 13px;
+}
+
+.top3-zeile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.top3-zeile .medaille {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  box-shadow: 0 2.5px 0 color-mix(in oklab, var(--m) 62%, #000);
+}
+
+.top3-eingabe {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 2px 5px;
+  border: 0;
+  border-bottom: 2px dotted rgba(21, 22, 43, 0.3);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--stift);
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.2;
+  font-variation-settings: "BNCE" 14, "INFM" 34;
+}
+
+.top3-eingabe::placeholder {
+  color: rgba(29, 36, 112, 0.36);
+}
+
+.top3-eingabe:focus {
+  border-bottom: 2px solid var(--kobalt);
+}
+
+.top3-eingabe--lang {
+  display: block;
+  resize: vertical;
+  min-height: 62px;
+  border-bottom: 0;
+}
+
+.top3-eingabe--lang:focus {
+  border-bottom: 0;
+}
+
+.top3-kommentar {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.top3-kommentar__zug .z {
+  font-size: 11px;
+  transition: rotate 0.3s;
+}
+
+.top3-kommentar__zug[aria-expanded='true'] .z {
+  rotate: 180deg;
+}
+
+.tableau .top3-kommentar__zettel {
+  width: 100%;
+  margin-top: 0;
+  animation: landen 0.45s var(--feder) backwards;
+}
+
+/* ---------- Daily Challenge ---------- */
+.heute-kontext {
+  width: 100%;
+  max-width: 866px;
+  margin: 0 auto;
+  padding: 14px 20px;
+}
+
+.checkins {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.checkin {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  padding: 0.72em 1.1em 0.78em;
+  justify-content: stretch;
+  text-align: left;
+  white-space: normal;
+}
+
+.checkin__hinweis {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  opacity: 0.72;
+}
+
+.checkin--mut {
+  --kf: var(--sonne);
+  --kk: color-mix(in oklab, var(--sonne) 64%, #000);
+  --ka: var(--tinte);
+}
+
+/* Der Stand: ein Blatt wie der Punktestand. Stufen als kleine Karten, der Stein fährt
+   über die Schritte des Levels. */
+.heute-stand {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px 34px;
+  width: 100%;
+  max-width: 866px;
+  margin-top: 14px;
+  padding: 44px 26px 20px;
+  border-radius: 20px;
+  background: var(--papier);
+  color: var(--schrift);
+  box-shadow: 0 5px 0 var(--papier-kante), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.heute-stand .rundenleiste__k b {
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.heute-bahn {
+  flex: 1 1 240px;
+  display: grid;
+  gap: 13px;
+  min-width: 200px;
+}
+
+.heute-bahn .rang__bahn {
+  grid-area: auto;
+  margin: 9px 13px 0;
+}
+
+.heute-bahn .etikett {
+  color: var(--schrift-3);
+}
+
+.heute-pillen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Test-Steuerung: leise, ganz unten ---------- */
+.dev-controls {
+  padding: 14px 0 0;
+  border-top: 1.5px dashed var(--linie);
+  color: var(--schrift-3);
+}
+
+.dev-controls summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.dev-controls summary::-webkit-details-marker {
+  display: none;
+}
+
+.dev-controls-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- Breiten ---------- */
+@media (max-width: 1099px) {
+  .heute-paar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .heute-held {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .kalender {
+    width: clamp(112px, 28vw, 150px);
+    margin: 6px 4px 0 0;
+    padding-bottom: 11px;
+  }
+
+  .kalender__tag {
+    padding: 8px 4px 7px;
+    font-size: 9.5px;
+  }
+
+  .kalender__zahl {
+    margin-top: 8px;
+    font-size: clamp(50px, 13vw, 78px);
+  }
+
+  .kalender__monat {
+    margin-top: 6px;
+    font-size: 8.5px;
+    letter-spacing: 0.07em;
+  }
+
+  .heute-buehne,
+  .heute-buehne--kompakt {
+    grid-template-columns: minmax(0, 340px);
+    gap: 30px;
+  }
+
+  .heute-buehne .kartenplatz {
+    margin-top: 0;
+  }
+
+  .heute-buehne--klein {
+    grid-template-columns: minmax(140px, 190px) minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 759px) {
+  .today-container {
+    gap: 42px;
+  }
+
+  .heute-ebenen {
+    display: flex;
+  }
+
+  .einstiege {
+    grid-template-columns: minmax(0, 300px);
+  }
+
+  .einstieg,
+  .einstieg:nth-child(n) {
+    rotate: -1.2deg;
+    translate: 0 0;
+  }
+
+  .einstieg.ist-mobil-weg {
+    display: none;
+  }
+
+  .heute-kontext {
+    padding: 12px 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .heute-buehne--klein {
+    grid-template-columns: minmax(0, 340px);
+    gap: 30px;
+  }
+
+  .heute-buehne--klein .buehne__karte {
+    width: 62%;
+    justify-self: center;
+  }
+
+  .merker {
+    right: -8px;
+  }
+}

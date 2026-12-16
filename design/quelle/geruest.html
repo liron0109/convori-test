@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de" data-ausgabe="tag">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convori · Design-Mockup</title>
+<script>
+  try { var a = localStorage.getItem('impuls-mockup-ausgabe'); if (a === 'nacht' || a === 'tag') document.documentElement.dataset.ausgabe = a; } catch (e) {}
+</script>
+<style>
+/*__SCHRIFT__*/
+/*__CSS__*/
+</style>
+</head>
+<body data-szene="start">
+<div class="tisch" aria-hidden="true"></div>
+
+<header class="kopf">
+  <div class="kopf__links">
+    <span class="marke" id="marke" role="img" aria-label="Convori"></span>
+    <nav class="reiter" aria-label="Hauptnavigation">
+      <button type="button" class="reiter__tab" data-reiter="heute">Heute</button>
+      <button type="button" class="reiter__tab" data-reiter="spielen" aria-current="page">Spielen</button>
+      <span class="reiter__tab ist-bald" aria-disabled="true">Sammlung<small>bald</small></span>
+      <span class="reiter__schloss" id="schloss"></span>
+    </nav>
+  </div>
+  <div class="kopf__lobby">
+    <span class="etikett">Lobby</span><strong>Freitagsrunde</strong><span class="etikett">K7Q P3M</span>
+  </div>
+  <div class="kopf__rechts">
+    <button type="button" class="knopf knopf--klein knopf--leise kopf__nur-spiel" data-geh="lobby">Zurück zur Lobby</button>
+    <button type="button" class="tonknopf" id="ton" aria-pressed="true" aria-label="Ton an oder aus" title="Ton"></button>
+    <button type="button" class="ausgabe" id="ausgabe" aria-label="Tag- oder Nacht-Ausgabe umschalten">
+      <span class="ausgabe__muenze" id="muenze"></span><span class="ausgabe__text" id="ausgabe-text">Tag</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="szene" id="szene-start" aria-label="Spielen"></section>
+  <section class="szene" id="szene-lobby" aria-label="Lobby"></section>
+  <section class="szene" id="szene-runde" aria-label="Runde"></section>
+  <section class="szene" id="szene-aufloesung" aria-label="Auflösung"></section>
+</main>
+
+<!-- Regie: gehört nicht zur App, nur zum Mockup -->
+<nav class="regie" aria-label="Mockup-Regie">
+  <span class="regie__titel etikett">Mockup</span>
+  <button type="button" data-szene="start"><i>1</i><span>Spielen</span></button>
+  <button type="button" data-szene="lobby"><i>2</i><span>Lobby</span></button>
+  <button type="button" data-szene="runde"><i>3</i><span>Runde</span></button>
+  <button type="button" data-szene="aufloesung"><i>4</i><span>Auflösung</span></button>
+  <span class="regie__trenner"></span>
+  <button type="button" id="regie-schachtel" title="Schachtel noch einmal öffnen"></button>
+</nav>
+
+<div class="deckel" id="deckel" role="button" tabindex="0" aria-label="Schachtel öffnen">
+  <div class="schachtel" id="schachtel"></div>
+  <p class="deckel__tipp etikett">Deckel abnehmen</p>
+</div>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

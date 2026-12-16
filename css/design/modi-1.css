@@ -1,0 +1,1845 @@
+/* ==========================================================================
+   IMPULS · Paket „modi-1“
+   Entweder-oder, Bin ich das Arschloch, Patt-Twist, Wo ziehst du die Grenze?
+   (jeweils Eingabe und Auflösung).
+
+   Aufbau jeder Runde (Mockup-Szene „runde“):
+     .m1-buehne            Bühne der Runde (Stage des Modus)
+       Rundenbanner        (Paket Rahmen)
+       .buehne             Karte im .kartenplatz (Zeitrand, Uhr, Lasche), rechts
+                           .tableau („Dein Zug“, „Eingeloggt“, „Aufgedeckt“) und .sitzreihe
+       .m1-gs              Grenze: die große Skala der Auflösung
+       .rundenfuss         Verlassen
+
+   Die Teile kommen aus dem System (.karte, .eo, .kf, .urteile, .skala, .tableau,
+   .zahl, .wahl, .knopf, .stein, .lasche, .stempel, .wartepunkte). Hier steht nur,
+   was die alten Klassen der App neutralisiert und die Teile zusammensetzt.
+   ========================================================================== */
+
+/* ---------- Farben dieses Pakets (nur aus Systemfarben abgeleitet) ----------
+   Die Urteile sind gedruckt: Sie behalten bei Tag und Nacht ihre Farbe. */
+.m1-buehne {
+  --m1-rot: #d8361c;
+  --m1-gruen: #0e8b59;
+  --m1-kb: 330px;
+}
+
+/* ---------- Bühne und Tisch ---------- */
+.m1-buehne.lobby-eo-stage,
+.m1-buehne.lobby-eo-reveal-stage,
+.m1-buehne {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ---------- Die Spielkarte: alte Kartenklassen neutralisieren ----------
+   Die Karte trägt weiter .play-card, .play-card--<modus> und .lobby-live-card;
+   Aussehen und Maße kommen allein aus .karte des Systems. */
+.m1-karte.play-card,
+.m1-karte.lobby-live-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  overflow: visible;
+  cursor: auto;
+  touch-action: auto;
+  transition: none;
+}
+
+.m1-karte .play-card-top {
+  display: contents;
+}
+
+.m1-karte .karte__titel.play-card-format-badge {
+  display: block;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: 3.05cqw;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.m1-karte .karte__stimmung.play-card-counter {
+  font-size: 2.7cqw;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* Entweder-oder: Hälften, Marke, „oder“ */
+.m1-karte .eo.play-dual-options {
+  position: absolute;
+  inset: 0;
+  display: block;
+  gap: 0;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.m1-karte .eo__h,
+.m1-karte .eo__h.play-option-tile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 2.6cqw;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 10cqw;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+}
+
+.m1-karte .eo__a {
+  color: inherit;
+}
+
+.m1-karte .eo__b {
+  color: var(--gegen-auf);
+}
+
+.m1-karte .eo__kopf {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+}
+
+.m1-karte .eo__marke.play-option-tag {
+  display: inline-grid;
+  margin: 0;
+  color: inherit;
+  font-size: 3.9cqw;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.m1-karte .eo__text.play-option-text,
+.m1-karte .eo__text {
+  margin: 0;
+  color: inherit;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.03;
+}
+
+.m1-karte.karte .eo__oder.play-option-divider {
+  position: absolute;
+  top: var(--teil);
+  left: 50%;
+  display: grid;
+  margin: 0;
+  transform: none;
+  z-index: 5;
+}
+
+.m1-karte.karte .eo__oder span {
+  display: inline;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  box-shadow: none;
+}
+
+.m1-karte .lobby-eo-check-dot {
+  display: none;
+}
+
+.m1-karte .eo__h:focus-visible {
+  outline-offset: -6px;
+}
+
+/* „Deine Wahl“ aus der 1. Abstimmung (Patt) */
+.m1-karte .patt__first-tag {
+  padding: 0.7cqw 1.8cqw 0.8cqw;
+  border-radius: 1.6cqw;
+  background: var(--sonne);
+  color: var(--tinte);
+  font-size: 2.5cqw;
+  letter-spacing: 0.08em;
+  rotate: -3deg;
+}
+
+/* Allgemeine Vorderseite (BIDA, Grenze): alte Textregeln neutralisieren */
+.m1-karte .kf.play-main-content {
+  gap: 5.5cqw;
+}
+
+.m1-karte .play-bida-quote {
+  display: contents;
+}
+
+.m1-karte .play-bida-mark {
+  display: none;
+}
+
+.m1-karte .kf__text.play-main-text {
+  margin: 0;
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.03;
+  letter-spacing: -0.008em;
+  color: inherit;
+}
+
+.m1-karte .kf__text.t-xl { font-size: 13.4cqw; font-stretch: 88%; font-weight: 900; line-height: 0.96; letter-spacing: -0.02em; }
+.m1-karte .kf__text.t-l { font-size: 9.6cqw; line-height: 1; }
+.m1-karte .kf__text.t-m { font-size: 7.7cqw; }
+.m1-karte .kf__text.t-s { font-size: 6.4cqw; }
+.m1-karte .kf__text.t-xs { font-size: 5.05cqw; font-weight: 650; font-stretch: 88%; line-height: 1.13; }
+.m1-karte .kf__text.m1-t-xxs { font-size: 4.3cqw; }
+
+.m1-karte .skala.play-scale-meta {
+  display: block;
+  gap: 0;
+}
+
+/* ---------- Tableau: „Dein Zug“, „Eingeloggt“, Ergebnis ----------
+   Die Abschnitte tragen weiter .lobby-card; Aussehen kommt aus .tableau. */
+.m1-buehne .tableau.lobby-card,
+.m1-buehne .tableau {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px 20px 22px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--tf);
+  color: var(--ta);
+  box-shadow: 0 5px 0 var(--tk), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.m1-buehne .tableau > * {
+  margin: 0;
+}
+
+.m1-buehne .tableau .tableau__fahne,
+.m1-buehne .tableau .lobby-locked-badge.tableau__fahne {
+  position: absolute;
+  left: 20px;
+  top: -13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sonne);
+  color: var(--tinte);
+  font-size: 11px;
+  rotate: -3deg;
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+.m1-buehne .tableau__fahne .z {
+  font-size: 12px;
+}
+
+.m1-buehne .tableau h3,
+.m1-zug.lobby-spectator-card strong {
+  display: block;
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 96%;
+  font-size: 22px;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  color: inherit;
+}
+
+.m1-buehne .tableau p {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: inherit;
+  opacity: 0.82;
+}
+
+.m1-buehne .tableau .tableau__gross {
+  opacity: 1;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.m1-buehne .tableau .zahlen {
+  margin: 4px 0 0;
+}
+
+.m1-buehne .tableau .wartepunkte {
+  margin: 2px 0 0;
+}
+
+.m1-zug .lobby-eo-estimate-question strong {
+  font-weight: inherit;
+}
+
+/* Knopfzeile im Tableau */
+.m1-buehne .tableau .tableau__los.lobby-eo-submit-row,
+.m1-buehne .lobby-gz-submit-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.m1-buehne .tableau .lobby-eo-timeout-warn {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* Eingeloggt */
+.m1-zug .lobby-locked-summary,
+.m1-zug .lobby-bida-locked-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.m1-zug .lobby-locked-estimate {
+  font-size: inherit;
+  color: inherit;
+}
+
+.m1-zug .lobby-locked-wait-note {
+  font-size: 13.5px;
+}
+
+.m1-zug .lobby-bida-locked-culprit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.m1-zug .lobby-bida-locked-culprit strong {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.m1-zug .lobby-bida-self-note {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+/* Leise Knöpfe auf farbigem Tableau nehmen dessen Schriftfarbe. */
+.m1-buehne .tableau[data-wahl] .knopf--leise {
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+  opacity: 0.85;
+}
+
+/* ---------- Knöpfe: Systemknopf gegen alte Knopfklassen absichern ----------
+   .lobby-btn, .lobby-text-btn, .lobby-step-btn bleiben als Kennung; es gilt .knopf. */
+.m1-buehne .knopf:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-width: 0;
+  height: auto;
+  padding: 0.8em 1.25em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--kf);
+  color: var(--ka);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: 15.5px;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+  transform: none;
+  box-shadow: 0 var(--kh) 0 var(--kk), 0 calc(var(--kh) + 9px) 14px -7px rgb(var(--schatten) / 0.38);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s, background 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.m1-buehne .knopf:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn):hover {
+  transform: none;
+  text-decoration: none;
+  translate: 0 -1px;
+  box-shadow: 0 calc(var(--kh) + 1px) 0 var(--kk), 0 calc(var(--kh) + 11px) 16px -7px rgb(var(--schatten) / 0.4);
+}
+
+.m1-buehne .knopf:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn):active {
+  transform: none;
+  translate: 0 calc(var(--kh) - 1px);
+  transition-duration: 0.04s;
+  box-shadow: 0 1px 0 var(--kk), 0 3px 5px -3px rgb(var(--schatten) / 0.35);
+}
+
+.m1-buehne .knopf--klein:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn) {
+  padding: 0.62em 0.95em;
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+.m1-buehne .knopf--rund:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn) {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.m1-buehne .knopf--leise:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn),
+.m1-buehne .knopf--leise:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn):hover,
+.m1-buehne .knopf--leise:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn):active {
+  translate: 0 0;
+  background: transparent;
+  color: var(--schrift-2);
+  box-shadow: inset 0 0 0 2px var(--linie);
+}
+
+.m1-buehne .knopf--leise:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn):hover {
+  color: var(--schrift);
+  box-shadow: inset 0 0 0 2px var(--schrift-3);
+}
+
+.m1-buehne .knopf:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn):disabled,
+.m1-buehne .knopf:is(.lobby-btn, .lobby-text-btn, .lobby-step-btn)[disabled] {
+  opacity: 0.42;
+  pointer-events: none;
+  filter: saturate(0.35);
+  cursor: default;
+}
+
+.m1-buehne .knopf svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+
+/* Wahl-Plättchen (Schnellwahl, Spielerwahl) gegen alte Pillen absichern */
+.m1-buehne .wahl.lobby-pill-option,
+.m1-buehne .wahl.lobby-bida-member-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--papier);
+  color: var(--schrift-2);
+  font-family: var(--druck);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--papier-kante);
+}
+
+.m1-buehne .wahl.lobby-pill-option[aria-pressed='true'],
+.m1-buehne .wahl.lobby-bida-member-btn[aria-pressed='true'] {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 3px 0 var(--gegen-kante);
+}
+
+/* ---------- Gemeinsame Kleinteile ---------- */
+
+/* Stimmen-Steine (auch von Overrated/Underrated genutzt) */
+.lobby-eo-voter-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 12px;
+  min-width: 0;
+}
+
+.lobby-eo-voter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.1;
+  color: var(--schrift);
+}
+
+.lobby-eo-voter-chip .lobby-eo-voter-name {
+  padding-bottom: 1px;
+}
+
+.lobby-eo-voter-chip.is-me .lobby-eo-voter-name {
+  box-shadow: 0 3px 0 var(--sonne);
+}
+
+.lobby-eo-voter-list.is-compact-stack {
+  gap: 0;
+}
+
+.lobby-eo-voter-list.is-compact-stack .lobby-eo-voter-chip + .lobby-eo-voter-chip {
+  margin-left: -7px;
+}
+
+.lobby-eo-voter-more {
+  margin-left: 8px;
+  color: var(--schrift-3);
+}
+
+.lobby-eo-no-voters {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--schrift-3);
+}
+
+/* Gewählte Option als kleine Karte: A Zinnober, B Gegenfarbe */
+.lobby-eo-choice-pill {
+  display: inline-grid;
+  place-items: center;
+  height: 23px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--zinnober);
+  color: var(--tinte);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 11.5px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--zinnober) 64%, #000);
+}
+
+.lobby-eo-choice-pill.is-b {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 2px 0 var(--gegen-kante);
+}
+
+.lobby-eo-choice-pill.is-timeout {
+  background: var(--tisch-tief);
+  color: var(--schrift-3);
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.13);
+}
+
+.m1-buehne .tableau[data-wahl] .lobby-eo-choice-pill {
+  background: var(--ta);
+  color: var(--tf);
+  box-shadow: none;
+}
+
+/* Urteil als kleines Schild */
+.lobby-bida-verdict-pill {
+  display: inline-grid;
+  place-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--m1-rot);
+  color: var(--creme);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 96%;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--m1-rot) 60%, #000);
+}
+
+.lobby-bida-verdict-pill.is-nda {
+  background: var(--m1-gruen);
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--m1-gruen) 60%, #000);
+}
+
+/* ---------- Entweder-oder · Eingabe ---------- */
+.m1-zug .m1-zug__hinweis {
+  font-size: 14.5px;
+}
+
+.m1-zug .lobby-eo-estimate-question .nw {
+  white-space: nowrap;
+}
+
+.m1-zug .lobby-eo-large-picker {
+  display: grid;
+  gap: 12px;
+  max-width: 340px;
+}
+
+.m1-zug .lobby-eo-stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.m1-zug .lobby-eo-number-input {
+  width: 5.2em;
+  height: 46px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--creme);
+  color: var(--tinte);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 21px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.2);
+}
+
+.m1-zug .lobby-eo-number-input:focus {
+  outline: 3px solid var(--kobalt);
+  outline-offset: 2px;
+}
+
+.m1-zug .m1-regler {
+  width: 100%;
+  height: 22px;
+  accent-color: currentColor;
+}
+
+.m1-zug .lobby-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ---------- Patt-Twist ----------
+   Zweite Abstimmung auf der Bühne der ersten. „Patt!“ ist der Stempel des Systems,
+   oben rechts im Tableau; der Twist hängt als herausgezogene Lasche unter der Karte. */
+.m1-buehne .tableau .patt__title.stempel {
+  --sf: var(--minus);
+  right: 14px;
+  top: 16px;
+  font-size: 23px;
+}
+
+.m1-buehne .tableau:is([data-wahl], [data-urteil]) .patt__title.stempel,
+[data-ausgabe='nacht'] .m1-buehne .tableau .patt__title.stempel {
+  mix-blend-mode: normal;
+  background: transparent;
+}
+
+.m1-buehne .tableau:is([data-wahl], [data-urteil]) .patt__title.stempel {
+  --sf: var(--ta);
+}
+
+.m1-buehne .tableau .patt__counts,
+.m1-buehne .tableau .patt__title + .tableau__gross {
+  padding-right: 104px;
+}
+
+/* Stempel knallt und Lasche fährt heraus, einmal zu Beginn der zweiten Abstimmung. */
+.patt[data-patt-intro='true'] .patt__title.stempel {
+  animation: stempeln 0.5s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+
+.patt[data-patt-intro='true'] .kartenplatz > .patt__twist {
+  animation: m1-lasche-raus 0.55s var(--feder) both;
+}
+
+@keyframes m1-lasche-raus {
+  from { translate: 0 -70%; }
+}
+
+/* ---------- Wo ziehst du die Grenze? ----------
+   Kreis = eigene Grenze (Kobalt), Raute = Tipp auf den Durchschnitt (Orange). */
+.m1-buehne [data-gz-kind='limit'],
+.m1-buehne .lobby-gz-symbol[data-symbol='circle'] {
+  --gz-color: var(--grenze-limit);
+  --gz-auf: var(--creme);
+}
+
+.m1-buehne [data-gz-kind='estimate'],
+.m1-buehne .lobby-gz-symbol[data-symbol='diamond'] {
+  --gz-color: var(--grenze-average);
+  --gz-auf: var(--tinte);
+}
+
+/* Nachts ist Kobalt auf dunklem Karton zu leise: Kreis wird heller. */
+[data-ausgabe='nacht'] .m1-buehne [data-gz-kind='limit'],
+[data-ausgabe='nacht'] .m1-buehne .lobby-gz-symbol[data-symbol='circle'] {
+  --gz-color: color-mix(in oklab, var(--kobalt) 62%, var(--creme));
+  --gz-auf: var(--tinte);
+}
+
+.m1-buehne .lobby-gz-symbol {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gz-color);
+  vertical-align: -1px;
+}
+
+.m1-buehne .lobby-gz-symbol[data-symbol='diamond'] {
+  width: 10px;
+  height: 10px;
+  margin: 0 1px;
+  border-radius: 2px;
+  rotate: 45deg;
+}
+
+/* Eingabe: zwei Skalen im Tableau */
+.m1-buehne .lobby-gz-scale-input {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.m1-buehne .lobby-gz-scale-input + .lobby-gz-scale-input {
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--linie);
+}
+
+.m1-buehne .lobby-gz-scale-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label wert'
+    'frage frage';
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.m1-buehne .lobby-gz-scale-label {
+  grid-area: label;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.m1-buehne .lobby-gz-scale-question {
+  grid-area: frage;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--schrift-2);
+}
+
+.m1-buehne .lobby-gz-value-chip {
+  grid-area: wert;
+  display: inline-grid;
+  place-items: center;
+  min-width: 4.5em;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--tisch-tief);
+  color: var(--schrift-3);
+  font-weight: 900;
+  font-stretch: 104%;
+  font-size: 14.5px;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.13);
+}
+
+.m1-buehne .lobby-gz-value-chip[data-set='true'] {
+  background: var(--gz-color);
+  color: var(--gz-auf);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--gz-color) 62%, #000);
+}
+
+.m1-buehne .lobby-gz-slider-wrap {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: 2px;
+  min-width: 0;
+}
+
+.m1-buehne .lobby-gz-input-bar-shell {
+  position: relative;
+  height: 30px;
+}
+
+.m1-buehne .lobby-gz-input-bar-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  transform: translateY(-50%);
+  background: var(--tisch-tief);
+  box-shadow: inset 0 1.5px 0 rgb(var(--schatten) / 0.16);
+}
+
+[data-ausgabe='nacht'] .m1-buehne .lobby-gz-input-bar-track {
+  background: var(--papier-kante);
+}
+
+.m1-buehne .lobby-gz-input-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--gz-color);
+  opacity: 0.6;
+}
+
+/* Nativer Regler liegt unsichtbar über der Spur; sichtbar ist nur der Stein. */
+.m1-buehne .lobby-gz-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.m1-buehne .lobby-gz-range:focus {
+  outline: none;
+}
+
+.m1-buehne .lobby-gz-range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.m1-buehne .lobby-gz-range::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+
+.m1-buehne .lobby-gz-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 5px;
+  border: 3px solid var(--papier);
+  border-radius: 50%;
+  background: var(--gz-color);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--gz-color) 62%, #000), 0 7px 8px -4px rgb(var(--schatten) / 0.45);
+}
+
+.m1-buehne .lobby-gz-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--papier);
+  border-radius: 50%;
+  background: var(--gz-color);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--gz-color) 62%, #000), 0 7px 8px -4px rgb(var(--schatten) / 0.45);
+}
+
+.m1-buehne .lobby-gz-range[data-thumb='diamond']::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: 7px;
+  border-radius: 4px;
+  transform: rotate(45deg);
+}
+
+.m1-buehne .lobby-gz-range[data-thumb='diamond']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+
+/* Noch nicht bewegt: der Stein liegt nur als Umriss. */
+.m1-buehne .lobby-gz-range[data-untouched='true']::-webkit-slider-thumb {
+  background: var(--papier);
+  border-color: var(--gz-color);
+}
+
+.m1-buehne .lobby-gz-range[data-untouched='true']::-moz-range-thumb {
+  background: var(--papier);
+  border-color: var(--gz-color);
+}
+
+.m1-buehne .lobby-gz-range:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--round-active);
+  outline-offset: 2px;
+}
+
+.m1-buehne .lobby-gz-range:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--round-active);
+  outline-offset: 2px;
+}
+
+.m1-buehne .lobby-gz-axis-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--schrift-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.m1-buehne .lobby-gz-number-input {
+  width: 4.6em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--schrift);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 104%;
+  font-size: 18px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.m1-buehne .lobby-gz-unit-suffix {
+  margin-left: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--schrift-2);
+  white-space: nowrap;
+}
+
+.m1-buehne .lobby-gz-validation-msg {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--minus);
+}
+
+.m1-buehne .lobby-gz-validation-msg:empty {
+  display: none;
+}
+
+.m1-buehne .lobby-gz-validation-msg svg {
+  width: 14px;
+  height: 14px;
+}
+
+.m1-buehne .lobby-gz-copy-btn .lobby-gz-symbol {
+  vertical-align: 0;
+}
+
+.m1-buehne .lobby-gz-copy-btn .z {
+  font-size: 12px;
+}
+
+/* ---------- Handy (< 760 px) ---------- */
+@media (max-width: 759px) {
+  .m1-buehne {
+    gap: 20px;
+  }
+
+  .m1-buehne .tableau.lobby-card,
+  .m1-buehne .tableau {
+    padding: 22px 16px 18px;
+  }
+
+  .m1-buehne .tableau h3,
+  .m1-zug.lobby-spectator-card strong {
+    font-size: 20px;
+  }
+}
+
+/* ==========================================================================
+   Bühne nach Mockup-Szene „runde“ (Entweder-oder, Patt): .buehne, .kartenplatz,
+   .tableau, .sitzreihe kommen aus System und szenen.css. Hier nur App-Anschluss.
+   ========================================================================== */
+.m1-buehne:has(> .buehne) {
+  max-width: none;
+  align-items: center;
+}
+
+.m1-buehne .buehne .kartenplatz > .m1-karte {
+  width: 100%;
+}
+
+/* Tableau: alte Kartenregeln (.lobby-card) neutralisieren */
+.m1-buehne .buehne .tableau.lobby-card {
+  margin: 0;
+  border: 0;
+  padding: 20px 20px 22px;
+  border-radius: 20px;
+  background: var(--tf);
+  color: var(--ta);
+  box-shadow: 0 5px 0 var(--tk), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.m1-buehne .buehne .tableau h3 strong,
+.m1-buehne .buehne .tableau h3 .nw {
+  color: inherit;
+}
+
+.m1-buehne .buehne .tableau .zahl.lobby-eo-num-btn {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.m1-buehne .buehne .tableau .m1-diskret {
+  margin-top: 10px;
+}
+
+.m1-buehne .buehne .tableau .knopf--leise {
+  color: inherit;
+}
+
+/* Sitze: Stein des Systems statt Avatar-Maße */
+.m1-sitzreihe .sitz .stein.lobby-avatar {
+  --g: 30px;
+  width: var(--g);
+  height: var(--g);
+  margin-top: -16px;
+  z-index: 2;
+}
+
+/* Minikarte fällt einmal ein (re-render-sicher über --m1-fall), danach liegt sie. */
+.m1-sitzreihe .sitz.ist-drin .minikarte {
+  animation-delay: var(--m1-fall, 0ms);
+}
+
+.m1-sitzreihe .sitz.m1-lag .minikarte {
+  animation: none;
+}
+
+/* Aufdecken: Minikarten drehen nacheinander um (Verzögerung aus der Ankunftszeit). */
+.m1-sitzreihe .sitz.m1-dreht .minikarte {
+  display: block;
+  animation: m1-aufdecken 0.6s var(--weich) var(--m1-auf, 0ms) both;
+}
+
+@keyframes m1-aufdecken {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+
+/* Aufgelöste Karte: Trennlinie wandert nach dem Verhältnis, Zahlen und Steine landen. */
+.m1-karte.m1-wandert {
+  animation: m1-teil 0.9s var(--feder) var(--m1-k, 0ms) both;
+}
+
+@keyframes m1-teil {
+  from { --teil: 50%; }
+}
+
+.m1-karte[data-phase='auf'] .eo__zahl {
+  display: block;
+}
+
+.m1-karte[data-phase='auf'] .eo__lager {
+  display: flex;
+}
+
+.m1-karte .eo__lager .m1-lager__platz {
+  display: inline-grid;
+  animation: plopp 0.45s var(--feder) both;
+}
+
+.m1-karte .eo__lager .stein {
+  --g: 8.6cqw;
+  width: var(--g);
+  height: var(--g);
+  animation: none;
+}
+
+.m1-buehne.m1-fertig .eo__lager .m1-lager__platz,
+.m1-buehne.m1-fertig .sitz__plus {
+  animation: none;
+}
+
+/* Lasche: geöffnet liegt sie im Fluss unter der Karte. */
+.m1-buehne .kartenplatz > .lasche {
+  border: 0;
+  font: inherit;
+}
+
+.m1-buehne .kartenplatz > .lasche[aria-expanded='true'] {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  width: 82%;
+  margin: -26px auto 0;
+}
+
+.m1-buehne .kartenplatz:has(> .lasche[aria-expanded='true']) {
+  margin-bottom: 10px;
+}
+
+.m1-buehne .kartenplatz > .lasche .lasche__text {
+  margin: 0;
+}
+
+.m1-buehne .tableau .patt-result {
+  display: block;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 13.5px;
+}
+
+.m1-rundenfuss {
+  width: 100%;
+}
+
+/* ==========================================================================
+   Gemeinsam für BIDA, Patt und Grenze (Muster Entweder-oder)
+   ========================================================================== */
+
+/* Steine in App-Markup (.lobby-avatar) nehmen das Maß des Systems (--g). */
+.m1-buehne .buehne .stein.lobby-avatar,
+.m1-gs .stein.lobby-avatar {
+  width: var(--g);
+  height: var(--g);
+  flex: none;
+}
+
+/* Lange Namen (Bots heißen „Maya (Bot)“) kürzen statt überlappen; wenige Sitze dürfen breiter werden. */
+.m1-sitzreihe .sitze:has(.sitz:nth-child(4)) {
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+}
+
+.m1-sitzreihe .sitz__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Name statt Zahl als große Zeile */
+.m1-buehne .tableau .m1-ergebnis__name {
+  font-stretch: 112%;
+  font-size: clamp(26px, 2.7vw, 36px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.m1-buehne .tableau .tableau__los small {
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+/* Kartentext tritt in der Auflösung zurück (wie .eo__text im System). */
+.m1-karte[data-phase='auf'] .kf .kf__text {
+  font-size: 4.2cqw;
+  font-weight: 700;
+  font-stretch: 92%;
+  line-height: 1.12;
+  letter-spacing: 0;
+  opacity: 0.85;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+/* ---------- Bin ich das Arschloch ----------
+   Die Urteile sind gedruckt: Rot und Grün bleiben bei Tag und Nacht gleich. */
+
+/* Karte: Das eigene Urteil bleibt, das andere tritt zurück. */
+.m1-karte .urteil {
+  transition: opacity 0.3s;
+}
+
+.m1-karte[data-wahl='bda'] .urteil[data-urteil='nda'],
+.m1-karte[data-wahl='nda'] .urteil[data-urteil='bda'] {
+  opacity: 0.3;
+}
+
+/* Tableau nimmt die Farbe des Urteils an (wie data-wahl bei Entweder-oder). */
+.m1-buehne .tableau[data-urteil='bda'] {
+  --tf: var(--m1-rot);
+  --ta: var(--creme);
+  --tk: color-mix(in oklab, var(--m1-rot) 60%, #000);
+}
+
+.m1-buehne .tableau[data-urteil='nda'] {
+  --tf: var(--m1-gruen);
+  --ta: var(--creme);
+  --tk: color-mix(in oklab, var(--m1-gruen) 60%, #000);
+}
+
+.m1-buehne .tableau[data-urteil] .knopf--tinte {
+  --kf: var(--tinte);
+  --ka: var(--creme);
+  --kk: #000007;
+}
+
+.m1-buehne .tableau[data-urteil] .knopf--leise {
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+  opacity: 0.85;
+}
+
+.m1-buehne .tableau[data-urteil] .wartepunkte i:nth-child(1) {
+  background: var(--creme);
+}
+
+.m1-buehne .tableau[data-urteil] .lobby-bida-verdict-pill {
+  background: var(--creme);
+  color: var(--tf);
+  box-shadow: none;
+}
+
+/* Die zwei Urteile als Stanzteile zum Drücken (Maße der Zahlenplättchen). */
+.m1-urteilwahl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.m1-urteil {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 62px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--u);
+  color: var(--creme);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 92%;
+  font-size: 16.5px;
+  line-height: 1.04;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--u) 60%, #000);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s, background 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.m1-urteil:first-child {
+  rotate: -2deg;
+}
+
+.m1-urteil:last-child {
+  rotate: 1.5deg;
+}
+
+.m1-urteil:hover {
+  translate: 0 -2px;
+  box-shadow: 0 6px 0 color-mix(in oklab, var(--u) 60%, #000);
+}
+
+.m1-urteil[aria-pressed='true'] {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Auf dem farbigen Tableau liegt das gewählte Urteil hell, das andere nur als Umriss. */
+.tableau[data-urteil] .m1-urteil[aria-pressed='true'] {
+  background: var(--creme);
+  color: var(--u);
+}
+
+.tableau[data-urteil] .m1-urteil:not([aria-pressed='true']) {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+  opacity: 0.7;
+}
+
+.tableau[data-urteil] .m1-urteil:not([aria-pressed='true']):hover {
+  opacity: 1;
+}
+
+.m1-urteil .patt__first-tag {
+  position: absolute;
+  left: 8px;
+  top: -10px;
+  padding: 3px 7px 4px;
+  border-radius: 6px;
+  background: var(--sonne);
+  color: var(--tinte);
+  font-size: 9.5px;
+  rotate: -3deg;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+/* Zweite Frage: Wer würde so handeln? Spieler als Wahl-Plättchen mit Stein. */
+.m1-buehne .tableau .m1-zweitfrage {
+  margin-top: 6px;
+  font-size: 19px;
+}
+
+.m1-wahlreihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.m1-buehne .m1-wahlreihe .wahl {
+  max-width: 100%;
+  min-width: 0;
+  padding: 5px 13px 5px 5px;
+  cursor: pointer;
+}
+
+.m1-wahlreihe .wahl .stein {
+  --g: 24px;
+}
+
+.m1-wahlreihe .lobby-bida-member-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.m1-wahlreihe .lobby-bida-self-note {
+  font-size: 11.5px;
+  opacity: 0.7;
+}
+
+.m1-zug .lobby-bida-locked-culprit .stein {
+  --g: 22px;
+}
+
+/* Auflösung, Stufe 1: Minikarten in der Farbe des Urteils. */
+.m1-sitzreihe .sitz[data-wahl='bda'] {
+  --mf: var(--m1-rot);
+  --ma: var(--creme);
+  --mk: color-mix(in oklab, var(--m1-rot) 60%, #000);
+}
+
+.m1-sitzreihe .sitz[data-wahl='nda'] {
+  --mf: var(--m1-gruen);
+  --ma: var(--creme);
+  --mk: color-mix(in oklab, var(--m1-gruen) 60%, #000);
+}
+
+.lobby-bida-reveal-stage .minikarte__vorn {
+  align-content: start;
+  padding-top: 6px;
+}
+
+.lobby-bida-reveal-stage .minikarte__vorn b {
+  font-stretch: 100%;
+  font-size: 14px;
+}
+
+/* Stufe 2: Der Stein der getippten Person fällt auf die Minikarte. */
+.m1-mini-tipp {
+  display: grid;
+  margin-top: 3px;
+  animation: plopp 0.45s var(--feder) both;
+}
+
+.m1-sitzreihe .sitz .m1-mini-tipp .stein.lobby-avatar {
+  --g: 18px;
+  width: var(--g);
+  height: var(--g);
+  margin-top: 0;
+}
+
+/* Karte: unter jedem Urteil die Stimmenzahl und die Steine (Lager wie bei Entweder-oder). */
+.m1-karte .m1-urteile {
+  align-items: start;
+}
+
+.m1-lager {
+  display: grid;
+  justify-items: start;
+  gap: 2.4cqw;
+  min-width: 0;
+  transition: opacity 0.35s;
+}
+
+.m1-lager .urteil {
+  width: 100%;
+  padding: 2.4cqw 1.6cqw;
+  font-size: 3.6cqw;
+}
+
+.m1-lager[data-urteil='nda'] .urteil {
+  rotate: 1.5deg;
+}
+
+.m1-lager__zahl {
+  margin-top: 1cqw;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 21cqw;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+
+.m1-lager__steine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6cqw;
+  min-height: 9cqw;
+}
+
+.m1-lager__steine .m1-lager__platz {
+  display: inline-grid;
+  animation: plopp 0.45s var(--feder) both;
+}
+
+.m1-karte .m1-lager__steine .stein {
+  --g: 8.6cqw;
+  width: var(--g);
+  height: var(--g);
+}
+
+.m1-urteile[data-gewinner='bda'] .m1-lager[data-urteil='nda'],
+.m1-urteile[data-gewinner='nda'] .m1-lager[data-urteil='bda'] {
+  opacity: 0.5;
+}
+
+/* Tableau „Täter-Tipp“: Tipps je Person als Pillen mit Stein und Zahl. */
+.m1-buehne .lobby-bida-culprit-hero {
+  display: grid;
+  gap: 8px;
+}
+
+.m1-tipps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.m1-buehne .m1-tipp {
+  --pc: var(--schrift-3);
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 4px 3px 3px;
+}
+
+.m1-buehne .m1-tipp b {
+  color: var(--papier);
+}
+
+.m1-buehne .m1-tipp.ist-top {
+  --pc: var(--m1-rot);
+}
+
+.m1-tipp .stein {
+  --g: 22px;
+}
+
+.m1-tipp__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+.m1-buehne.m1-fertig .m1-lager__platz,
+.m1-buehne.m1-fertig .m1-mini-tipp {
+  animation: none;
+}
+
+/* ---------- Wo ziehst du die Grenze?: Zählwerk, Eingeloggt, Auflösung ---------- */
+
+/* Zählwerk des Systems mit Zahlenfeld: liegt als Mulde im Tableau. */
+.m1-buehne .tableau .zaehlwerk.lobby-gz-number-row {
+  justify-self: start;
+  gap: 2px;
+  background: var(--tisch);
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.14);
+}
+
+[data-ausgabe='nacht'] .m1-buehne .tableau .zaehlwerk.lobby-gz-number-row {
+  background: var(--papier-kante);
+}
+
+.m1-buehne .zaehlwerk .lobby-step-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--papier);
+  color: var(--schrift-2);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--papier-kante);
+}
+
+.m1-buehne .zaehlwerk .lobby-step-btn:hover {
+  color: var(--schrift);
+}
+
+.m1-buehne .zaehlwerk .lobby-gz-number-field {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 99px;
+}
+
+.m1-buehne .zaehlwerk .lobby-gz-number-field:focus-within {
+  box-shadow: inset 0 0 0 2.5px var(--gz-color);
+}
+
+.m1-buehne .zaehlwerk .lobby-gz-number-input {
+  width: 5.6em;
+  height: 30px;
+  font-size: 16px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.m1-buehne .zaehlwerk .lobby-gz-number-input::placeholder {
+  font-size: 12.5px;
+}
+
+.m1-buehne .zaehlwerk .lobby-gz-number-input::-webkit-inner-spin-button,
+.m1-buehne .zaehlwerk .lobby-gz-number-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.m1-buehne .zaehlwerk .lobby-gz-unit-suffix {
+  margin: 0;
+  max-width: 6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Eingeloggt: die eigenen zwei Werte mit Kreis und Raute */
+.m1-buehne .lobby-gz-locked-pills {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.m1-buehne .lobby-gz-locked-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Auflösung: Die Karte tritt zurück, damit die große Skala in dieselbe Bildschirmhöhe passt. */
+@media (min-width: 900px) {
+  .lobby-gz-reveal-stage .buehne {
+    --kb: clamp(250px, calc((100dvh - 540px) * 0.714), 400px);
+  }
+}
+
+@media (min-width: 900px) and (max-height: 1040px) {
+  .lobby-gz-reveal-stage .m1-karte.m1-gz-zurueck {
+    animation: m1-gz-zurueck 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes m1-gz-zurueck {
+  from { scale: 1.4; }
+}
+
+/* Karte in der Auflösung: Kreis wandert auf den Durchschnitt, Raute auf den besten Tipp. */
+.m1-karte .skala .m1-wandert {
+  animation: m1-kreis 0.9s var(--feder) both;
+}
+
+.m1-karte .skala .skala__raute.m1-wandert {
+  animation-name: m1-raute;
+}
+
+@keyframes m1-kreis {
+  from { left: 31%; }
+}
+
+@keyframes m1-raute {
+  from { left: 68%; opacity: 0.35; }
+}
+
+.m1-karte[data-gz-raute='offen'] .skala__raute {
+  opacity: 0.35;
+}
+
+/* Minikarten: Grenze groß, in Stufe 2 der Tipp mit Raute darunter. */
+.m1-sitzreihe .sitz[data-wahl='g'] {
+  --mf: var(--kobalt);
+  --ma: var(--creme);
+  --mk: color-mix(in oklab, var(--kobalt) 64%, #000);
+}
+
+.lobby-gz-reveal-stage .minikarte__vorn {
+  align-content: start;
+  padding-top: 7px;
+  gap: 4px;
+}
+
+.m1-mini-zahl,
+.m1-mini-wert {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.minikarte__vorn .m1-mini-zahl[data-laenge='mittel'] {
+  font-size: 15.5px;
+}
+
+.minikarte__vorn .m1-mini-zahl[data-laenge='lang'] {
+  font-stretch: 90%;
+  font-size: 12px;
+}
+
+.minikarte__vorn .m1-mini-wert {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 1;
+  animation: plopp 0.45s var(--feder) both;
+}
+
+.minikarte__vorn .m1-mini-wert[data-laenge='lang'] {
+  font-stretch: 88%;
+  font-size: 9.5px;
+}
+
+.m1-buehne .m1-mini-wert .lobby-gz-symbol {
+  width: 7px;
+  height: 7px;
+  margin: 0 1px 0 0;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+
+/* Tableau: Einheit klein hinter der großen Zahl */
+.m1-buehne .tableau .m1-ergebnis__einheit {
+  font-stretch: 100%;
+  font-size: 0.36em;
+  font-weight: 800;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+
+/* Die große Skala: Steine oben an den Grenzen, unten an den Tipps; auf der Linie
+   Kreis (Durchschnitt) und Raute (bester Tipp) wie im Kartenfuß. */
+.m1-gs {
+  --sg: 30px;
+  --gz-color: var(--grenze-limit);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 20px;
+  width: 100%;
+  max-width: 860px;
+  animation: landen 0.55s var(--feder) backwards;
+}
+
+.m1-gs__titel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--schrift-3);
+  white-space: nowrap;
+  transition: opacity 0.3s;
+}
+
+.m1-gs__titel.ist-offen {
+  opacity: 0.45;
+}
+
+.m1-gs__reihe {
+  position: relative;
+  height: calc(var(--lanes, 1) * (var(--sg) + 4px));
+  margin: 0 calc(var(--sg) / 2);
+}
+
+.m1-gs__stein {
+  position: absolute;
+  z-index: calc(6 - var(--lane, 0));
+  display: grid;
+  border-radius: 50%;
+  translate: -50% 0;
+  animation: plopp 0.45s var(--feder) both;
+}
+
+.m1-gs__reihe--oben .m1-gs__stein {
+  bottom: calc(var(--lane, 0) * (var(--sg) + 4px));
+}
+
+.m1-gs__reihe--unten .m1-gs__stein {
+  top: calc(var(--lane, 0) * (var(--sg) + 4px) + 4px);
+}
+
+.m1-gs .stein {
+  --g: var(--sg);
+}
+
+.m1-gs__stein[data-outcome='first'] {
+  outline: 3px solid var(--sonne);
+  outline-offset: 2px;
+}
+
+.m1-gs__stein[data-outcome='second'] {
+  outline: 2px dashed var(--schrift-3);
+  outline-offset: 2px;
+}
+
+.m1-gs__bahn {
+  position: relative;
+  height: 10px;
+  margin: 8px calc(var(--sg) / 2);
+  border-radius: 99px;
+  background: var(--tisch-tief);
+  box-shadow: inset 0 1.5px 0 rgb(var(--schatten) / 0.16);
+}
+
+[data-ausgabe='nacht'] .m1-gs__bahn {
+  background: color-mix(in oklab, var(--schrift) 24%, transparent);
+}
+
+.m1-gs__strich {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--linie);
+}
+
+.m1-gs__kreis,
+.m1-gs__raute {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  animation: plopp 0.5s var(--feder) both;
+}
+
+.m1-gs__kreis {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--grenze-limit);
+  color: var(--creme);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 13.5px;
+  line-height: 1;
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--grenze-limit) 62%, #000);
+}
+
+.m1-gs__raute {
+  z-index: 3;
+  width: 19px;
+  height: 19px;
+  border-radius: 3px;
+  rotate: 45deg;
+  background: var(--grenze-average);
+  box-shadow: 2px 2px 0 color-mix(in oklab, var(--grenze-average) 62%, #000);
+}
+
+.m1-gs__enden {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 calc(var(--sg) / 2);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--schrift-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.m1-buehne.m1-fertig .m1-gs,
+.m1-buehne.m1-fertig .m1-karte.m1-gz-zurueck,
+.m1-buehne.m1-fertig .m1-gs__stein,
+.m1-buehne.m1-fertig .m1-gs__kreis,
+.m1-buehne.m1-fertig .m1-gs__raute,
+.m1-buehne.m1-fertig .m1-mini-wert,
+.m1-buehne.m1-fertig .m1-karte .skala .m1-wandert {
+  animation: none;
+}
+
+@media (max-width: 899px) {
+  .m1-gs {
+    --sg: 22px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .m1-gs__leer {
+    display: none;
+  }
+}
+
+html[data-animations='off'] .m1-buehne *,
+html[data-animations='off'] .m1-buehne {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m1-buehne *,
+  .m1-buehne {
+    animation: none !important;
+  }
+}

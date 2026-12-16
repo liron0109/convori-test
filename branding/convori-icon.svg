@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Convori Icon</title>
+  <rect width="1024" height="1024" fill="#ef4a2e"/>
+  <g transform="translate(8, 15)" opacity="0.28">
+    <path d="M 757.54 527.02 A 246.00 246.00 0 0 1 546.24 755.61" fill="none" stroke="#9c2512" stroke-width="122.0" stroke-linecap="round"/>
+    <path d="M 621.76 291.85 A 246.00 246.00 0 1 0 592.09 744.60" fill="none" stroke="#9c2512" stroke-width="122.0" stroke-linecap="round"/>
+    <path d="M 323.55 670.13 L 280.30 713.41 C 278.30 741.41, 276.00 778.00, 252.00 798.00 Q 245.00 809.00, 260.00 809.00 C 298.00 807.00, 349.02 796.74, 375.02 786.74 L 396.51 729.21 Z" fill="#9c2512"/>
+    <circle cx="725.04" cy="389.00" r="60.50" fill="#9c2512"/>
+  </g>
+  <g>
+    <!-- Geschwungenes i (Stamm) in Tinte, sauber hinter dem unteren C-Bogen -->
+    <path d="M 757.54 527.02 A 246.00 246.00 0 0 1 546.24 755.61" fill="none" stroke="#15162b" stroke-width="122.0" stroke-linecap="round"/>
+    <!-- Runde C-Sprechblase in Creme -->
+    <path d="M 621.76 291.85 A 246.00 246.00 0 1 0 592.09 744.60" fill="none" stroke="#fbf6ea" stroke-width="122.0" stroke-linecap="round"/>
+    <path d="M 323.55 670.13 L 280.30 713.41 C 278.30 741.41, 276.00 778.00, 252.00 798.00 Q 245.00 809.00, 260.00 809.00 C 298.00 807.00, 349.02 796.74, 375.02 786.74 L 396.51 729.21 Z" fill="#fbf6ea"/>
+    <!-- i-Punkt / Gesprächs-Impuls in Sonne -->
+    <circle cx="725.04" cy="389.00" r="60.50" fill="#ffcb2e"/>
+  </g>
+</svg>

@@ -1,0 +1,67 @@
+/*
+ * Impuls – neue, wiederverwendbare Bausteine (Ranking, Rundenauswertung,
+ * Regelblatt, Avatare/Spielerfarben, Medaillen, …).
+ * Farben ausschließlich über Tokens aus css/tokens.css (var(--…)).
+ */
+
+/* ==== [F2b] Warteraum-Einstellungen & Spielen-Startseite ==== */
+/* ==== [F3] Avatare, Spielerfarben, Medaillen, Krone, Pokal ==== */
+/*
+ * Spielerfarben: Markup trägt data-player-color="<id>" (Zuordnung in
+ * css/tokens.css), hier wird nur --player-color angewendet.
+ * Avatare (.lobby-avatar = .stein), Medaillen, Krone und Pokal: css/design/rahmen.css.
+ */
+.lobby-gz-dot-avatar,
+.lobby-gz-pin-dot {
+  background-color: var(--player-color);
+}
+
+.lobby-gz-dot-avatar {
+  color: var(--player-color-ink);
+}
+
+/* QR-Code (src/qr-code.js): Module = currentColor, Hintergrund = --qr-light */
+.qr-code {
+  color: var(--qr-dark);
+}
+
+.qr-code__bg {
+  fill: var(--qr-light);
+}
+
+/* Auszeichnungen (.medal, .rank-crown, .trophy): Aussehen in css/design/rahmen.css. */
+
+/* ==== [G1] Entweder-oder, Bin ich das Arschloch, Patt-Twist ==== */
+/* Aussehen von Entweder-oder, Bin ich das Arschloch und Patt-Twist: css/design/modi-1.css. */
+/* (Ende G1) */
+
+/* ==== [G2] Nischen-Top-3, Wo ziehst du die Grenze? ==== */
+/*
+ * Nischen-Top-3: Platz 1–3 tragen data-medal="gold|silver|bronze" (Eingabe-Zeilen,
+ * Pool-Plätze, Listen, Ergebnis-Zeilen); die Plakette ist .medal.lobby-top3-medal,
+ * ab Platz 4 .lobby-top3-rank-plain. --top3-medal = Farbe des jeweiligen Platzes.
+ */
+
+/* Platzfarbe als Kante an Zeilen und Plätzen */
+
+/* Auflösung (Pool/Freitext) */
+/* Wo ziehst du die Grenze?: Aussehen in css/design/modi-1.css. */
+/* (Ende G2) */
+
+/* ==== [G3] Advocatus Diaboli, Overrated/Underrated ==== */
+
+/* Redner-Karte (AD Vorbereitung/Rede, OU-Plädoyer): eine Karte, Knöpfe unten rechts.
+   Zustände: data-ad-step / data-ou-step, data-is-speaker, data-player-id/-color, data-camp */
+
+/* OU-Auflösung: Ergebnis von Plädoyer/Jury bzw. Stichwahl (data-outcome je Lager) */
+
+/* (Ende G3) */
+
+/* ==== [G4] Doppelgänger, Match Me If You Can, Beste Antwort ==== */
+/* Aussehen jetzt in css/design/modi-3.css (Systemteile). */
+
+/* ==== [G5] Skalen-Ranking, Finales ==== */
+
+/* Aussehen jetzt in css/design/modi-3.css (Skalen-Ranking) und css/design/finale.css (Finales, Endscreen). */
+
+/* (Ende G5) */

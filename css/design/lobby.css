@@ -1,0 +1,2103 @@
+/* ==========================================================================
+   IMPULS · Paket „lobby“
+   Warteraum und Rahmen der Lobby: Shell, Spielkopf (Rundenleiste), Regelwerk
+   (Anleitung), Ranking (Punktestand mit Zählleiste), Rundenbanner (Uhr),
+   Rundenauswertung, Fußzeile, Lobby-Dialoge – und die gemeinsamen Grundteile,
+   die alle Modi benutzen (.lobby-btn, .lobby-card, .lobby-pill-option,
+   .reason-pill, .play-card in der Lobby …).
+   Systemteile aus design/system/impuls.css; nur Systemvariablen, keine festen Farben.
+   Kanten farbiger Teile nach der Systemformel: Farbe zu 36 % mit Schwarz gemischt.
+   ========================================================================== */
+
+/* ---------- Shell ---------- */
+.lobby-shell {
+  /* Altbestand der Modus-Ansichten (dunkle Kartenwerte aus .play-view) auf Karton umleiten */
+  --play-card-bg: var(--papier);
+  --play-card-surface: var(--papier-2);
+  --play-card-surface-strong: var(--tisch-tief);
+  --play-card-border: var(--linie);
+  --play-card-text: var(--schrift);
+  --play-card-text-soft: var(--schrift-2);
+  --play-card-text-muted: var(--schrift-3);
+  color: var(--schrift);
+}
+
+/* Seitenspalten scrollen selbst: Luft für Kante, Schatten und schief liegende Teile */
+@media (min-width: 760px) {
+  .lobby-shell__side,
+  .lobby-shell__rules {
+    padding: 4px 8px 28px;
+    margin-inline: -8px;
+  }
+}
+
+/* Umschalter Ranking | Regeln (bzw. Spieler | Einladen): Auswahl-Plättchen */
+.lobby-shell__tabs {
+  gap: 6px;
+}
+
+.lobby-shell__tab.wahl {
+  justify-content: center;
+  font-weight: 800;
+}
+
+.lobby-shell__tab.wahl[aria-selected='true'] {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 3px 0 var(--gegen-kante);
+}
+
+/* ==========================================================================
+   Gemeinsame Grundteile (von allen Modi benutzt)
+   ========================================================================== */
+
+/* ---------- Knöpfe: .lobby-btn ist ein Stanzteil wie .knopf ---------- */
+.lobby-btn {
+  --kf: var(--papier);
+  --kk: var(--papier-kante);
+  --ka: var(--schrift);
+  --kh: 5px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  padding: 0.8em 1.25em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--kf);
+  color: var(--ka);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: 15.5px;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 var(--kh) 0 var(--kk), 0 calc(var(--kh) + 9px) 14px -7px rgb(var(--schatten) / 0.38);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s, background 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.lobby-btn:hover {
+  translate: 0 -1px;
+  box-shadow: 0 calc(var(--kh) + 1px) 0 var(--kk), 0 calc(var(--kh) + 11px) 16px -7px rgb(var(--schatten) / 0.4);
+}
+
+.lobby-btn:active {
+  translate: 0 calc(var(--kh) - 1px);
+  transition-duration: 0.04s;
+  box-shadow: 0 1px 0 var(--kk), 0 3px 5px -3px rgb(var(--schatten) / 0.35);
+}
+
+.lobby-btn:disabled,
+.lobby-btn[aria-disabled='true'] {
+  opacity: 0.42;
+  pointer-events: none;
+  filter: saturate(0.35);
+}
+
+.lobby-btn > svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* Die eine wichtigste Handlung: Zinnober (Hausfarbe) */
+.lobby-btn--start,
+.lobby-btn--primary {
+  --kf: var(--zinnober);
+  --kk: color-mix(in oklab, var(--zinnober) 64%, #000);
+  --ka: var(--tinte);
+  font-weight: 900;
+}
+
+.lobby-btn--secondary {
+  --kf: var(--papier);
+  --kk: var(--papier-kante);
+  --ka: var(--schrift);
+}
+
+/* Leise: Umriss statt Fläche */
+.lobby-btn--ghost {
+  background: transparent;
+  color: var(--schrift-2);
+  box-shadow: inset 0 0 0 2px var(--linie);
+}
+
+.lobby-btn--ghost:hover {
+  translate: 0 0;
+  color: var(--schrift);
+  box-shadow: inset 0 0 0 2px var(--schrift-3);
+}
+
+.lobby-btn--ghost:active {
+  translate: 0 1px;
+  box-shadow: inset 0 0 0 2px var(--schrift);
+}
+
+.lobby-btn.is-compact {
+  --kh: 4px;
+  padding: 0.62em 0.95em;
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+/* Kontrastregel: Auf einer Karte in Modusfarbe wird die Haupthandlung zur Gegenfarbe,
+   auf einer Finale-Karte (Gegenfarbe) zu Gold. */
+.lobby-shell .play-card .lobby-btn--start,
+.lobby-shell .play-card .lobby-btn--primary {
+  --kf: var(--gegen);
+  --kk: var(--gegen-kante);
+  --ka: var(--gegen-auf);
+}
+
+.lobby-shell[data-mode^='finale_'] .play-card .lobby-btn--start,
+.lobby-shell .play-card[data-mode^='finale_'] .lobby-btn--start {
+  --kf: var(--gold);
+  --kk: color-mix(in oklab, var(--gold) 64%, #000);
+  --ka: var(--tinte);
+}
+
+.lobby-shell .play-card .lobby-btn--ghost {
+  color: inherit;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 34%, transparent);
+}
+
+.lobby-shell .play-card .lobby-btn--ghost:hover {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 60%, transparent);
+}
+
+/* Textknopf: kleiner, leiser Knopf */
+.lobby-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.55em 0.9em;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--schrift-2);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: 13px;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--linie);
+  transition: color 0.2s, box-shadow 0.14s, translate 0.14s var(--feder);
+}
+
+.lobby-text-btn:hover {
+  color: var(--schrift);
+  box-shadow: inset 0 0 0 2px var(--schrift-3);
+}
+
+.lobby-text-btn:active {
+  translate: 0 1px;
+  box-shadow: inset 0 0 0 2px var(--schrift);
+}
+
+.lobby-text-btn:disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.lobby-text-btn svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* ---------- Auswahl-Plättchen: .lobby-pill-option wie .wahl ---------- */
+.lobby-pill-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--papier);
+  color: var(--schrift-2);
+  font-family: var(--druck);
+  font-weight: 700;
+  font-stretch: 102%;
+  font-size: 13.5px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--papier-kante);
+  transition: translate 0.14s var(--feder), background 0.18s, color 0.18s, box-shadow 0.14s;
+}
+
+.lobby-pill-option:hover {
+  translate: 0 -1px;
+  color: var(--schrift);
+}
+
+.lobby-pill-option:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--papier-kante);
+}
+
+.lobby-pill-option.is-active,
+.lobby-pill-option[aria-pressed='true'] {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 3px 0 var(--gegen-kante);
+}
+
+.lobby-pill-option:disabled {
+  cursor: default;
+  translate: 0 0;
+}
+
+.lobby-pill-option:disabled:not(.is-active):not([aria-pressed='true']) {
+  opacity: 0.5;
+}
+
+.lobby-pill-option.is-xs {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+.lobby-pill-option svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.lobby-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ---------- Karton: .lobby-card ist ein Stück Papier mit Kante ---------- */
+.lobby-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--papier);
+  color: var(--schrift);
+  box-shadow: 0 5px 0 var(--papier-kante), 0 24px 30px -20px rgb(var(--schatten) / 0.55);
+}
+
+.lobby-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.lobby-card-title {
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.lobby-card-title--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-card-hint {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--schrift-2);
+}
+
+.lobby-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-stretch: 116%;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--schrift-3);
+}
+
+.lobby-field-label svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* Hinweise der Gäste („Warte auf …“) */
+.lobby-guest-sync-hint,
+.lobby-timer-sync-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--schrift-2);
+  text-align: center;
+}
+
+.lobby-shell .play-card .lobby-guest-sync-hint,
+.lobby-shell .play-card .lobby-timer-sync-note {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* „Du“-Marke */
+.lobby-player-me-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 6px;
+  border-radius: 99px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-family: var(--druck);
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 9.5px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Warten: drei Punkte, der erste in Zinnober (wie .wartepunkte), ohne zusätzliches Markup */
+.lobby-spinner {
+  --d: 9px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--d) * 4.4);
+  height: var(--d);
+  color: var(--schrift-3);
+}
+
+.lobby-spinner::before,
+.lobby-spinner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  animation: wippen 0.9s ease-in-out infinite;
+}
+
+.lobby-spinner::before {
+  left: 0;
+  background: var(--zinnober);
+}
+
+.lobby-spinner::after {
+  left: calc(var(--d) * 1.7);
+  background: currentColor;
+  box-shadow: calc(var(--d) * 1.7) 0 0 currentColor;
+  opacity: 0.35;
+  animation-delay: 0.15s;
+}
+
+.lobby-spinner.is-lg {
+  --d: 13px;
+}
+
+/* ---------- Die Karte in der Lobby: Spielkarte in der Modusfarbe ---------- */
+.lobby-shell .play-card {
+  --play-card-bg: var(--f);
+  --play-card-text: var(--auf);
+  --play-card-text-soft: color-mix(in oklab, var(--auf) 82%, var(--f));
+  --play-card-text-muted: color-mix(in oklab, var(--auf) 62%, var(--f));
+  --play-card-surface: color-mix(in oklab, var(--auf) 9%, var(--f));
+  --play-card-surface-strong: color-mix(in oklab, var(--auf) 16%, var(--f));
+  --play-card-border: color-mix(in oklab, var(--auf) 24%, transparent);
+  min-height: 0;
+  padding: 22px 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--f);
+  color: var(--auf);
+  box-shadow: 0 6px 0 var(--fk, color-mix(in oklab, var(--f) 68%, #000)), 0 26px 30px -18px rgb(var(--schatten) / 0.5);
+  cursor: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
+  touch-action: auto;
+}
+
+/* Eingedruckter Rahmen wie auf jeder Karte */
+.lobby-shell .play-card::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  z-index: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 17px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.lobby-shell .play-card-accent-bar {
+  display: none;
+}
+
+.lobby-live-card {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.lobby-live-card .play-main-content {
+  gap: 12px;
+}
+
+.play-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.lobby-shell .play-card-format-badge {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-weight: 800;
+  font-stretch: 120%;
+  font-size: 11.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.lobby-shell .play-card-counter {
+  color: inherit;
+  opacity: 0.7;
+  font-weight: 800;
+  font-stretch: 116%;
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Regelwerk: die Anleitung des Mockups (.anleitung, Systemteil). Hier nur das,
+   was die App zusätzlich braucht: Blatt im Rücken der Spalte, Regelblatt-Abschnitte.
+   ========================================================================== */
+.lobby-shell__rules .anleitung { width: 64px; }
+.lobby-shell__rules .anleitung[data-offen='true'] { width: 316px; }
+.anleitung__satz { margin: -6px 0 14px; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--schrift-2); }
+.anleitung .lobby-rules__sheets { display: grid; gap: 22px; }
+.anleitung__fuss .lobby-rules__extras { display: grid; gap: 12px; }
+.anleitung .zeitwahl + small { display: block; }
+
+/* Regelblatt (Anleitung und Regel-Dialog der Startseite): Abschnitte sind .regel */
+.rules-sheet[data-mode='general'] { --f: var(--gegen); --auf: var(--gegen-auf); --fk: var(--gegen-kante); }
+.rules-sheet__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px 12px; margin-bottom: 14px; }
+.rules-sheet__farbe {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 22px;
+  background: var(--f); color: var(--auf); box-shadow: 0 3px 0 var(--fk, color-mix(in oklab, var(--f) 64%, #000));
+}
+.rules-sheet__title { margin: 0; font-weight: 900; font-size: 21px; line-height: 1.05; letter-spacing: -0.015em; }
+.rules-sheet__summary { grid-column: 1 / -1; margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.4; color: var(--schrift-2); }
+.rules-sheet + .rules-sheet { padding-top: 16px; border-top: 1.5px dashed var(--linie); }
+.rules-sheet ul.rules-sheet__list:not(.regel__punkte) { display: grid; gap: 7px; }
+.rules-sheet ul.rules-sheet__list:not(.regel__punkte) li { font-size: 14px; font-weight: 500; line-height: 1.38; }
+.regel__punkte li:not(.rules-sheet__points) { display: block; }
+.regel[data-rules-section='minus'] h3, .regel[data-rules-section='minus'] h4 { color: var(--minus); }
+
+/* ==========================================================================
+   Ranking: Punktestand (.wertung/.rang__*) und Tischrunde (.tischrunde/.platz) sind
+   Systemteile; hier nur die App-Ergänzungen.
+   ========================================================================== */
+.rang__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-bottom: 2px; }
+.rang__stein { display: contents; }
+.platz__stein { display: contents; }
+.platz__name { margin-right: auto; }
+.platz .platz__rolle { margin-left: 0; }
+
+/* Demo-Bots (nur Host im Warteraum) */
+.lobby-ranking__extra {
+  margin-top: 12px;
+  padding: 14px 6px 4px;
+  border-top: 1.5px dashed var(--linie);
+}
+
+.lobby-ranking__extra:empty {
+  display: none;
+}
+
+.lobby-bot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.lobby-bot-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--papier-2);
+  color: var(--schrift-2);
+  font-family: var(--druck);
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--papier-kante);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s, color 0.18s;
+}
+
+.lobby-bot-btn:hover {
+  translate: 0 -1px;
+  color: var(--schrift);
+}
+
+.lobby-bot-btn:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--papier-kante);
+}
+
+.lobby-bot-btn.is-accent {
+  background: var(--sonne);
+  color: var(--tinte);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+.lobby-bot-btn.is-danger {
+  background: transparent;
+  color: var(--minus);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--minus) 40%, transparent);
+}
+
+/* ==========================================================================
+   Warteraum
+   ========================================================================== */
+
+/* Spielsets: Raster kommt von .sets (Mockup), hier nur das Kartonteil selbst */
+.lobby-preset-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: 15px 15px 16px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--papier);
+  color: var(--schrift);
+  font-family: var(--druck);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--papier-kante), 0 18px 18px -13px rgb(var(--schatten) / 0.45);
+  transition: translate 0.25s var(--feder), rotate 0.25s var(--feder), background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.lobby-preset-card:hover:not(:disabled) {
+  translate: 0 -3px;
+}
+
+.lobby-preset-card.is-active,
+.lobby-preset-card[aria-pressed='true'] {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  translate: 0 -8px;
+  rotate: -1.2deg;
+  box-shadow: 0 5px 0 var(--gegen-kante), 0 26px 20px -14px rgb(var(--schatten) / 0.55);
+}
+
+.lobby-preset-card.is-active::after,
+.lobby-preset-card[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--zinnober);
+}
+
+.lobby-preset-card:disabled {
+  cursor: default;
+}
+
+.lobby-preset-card:disabled:not(.is-active) {
+  opacity: 0.62;
+}
+
+.lobby-preset-card-top {
+  display: grid;
+  gap: 9px;
+}
+
+.lobby-preset-icon {
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(27px, 2.7vw, 40px);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+}
+
+.lobby-preset-icon i {
+  font-style: normal;
+  font-stretch: 100%;
+  font-size: 0.62em;
+  margin: 0 0.06em;
+  opacity: 0.55;
+}
+
+.lobby-preset-name {
+  font-weight: 900;
+  font-stretch: 100%;
+  font-size: 16.5px;
+  line-height: 1.05;
+}
+
+.lobby-preset-facts {
+  display: grid;
+  gap: 3px;
+}
+
+.lobby-preset-fact,
+.lobby-preset-desc {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.78;
+}
+
+.lobby-preset-fact {
+  position: relative;
+  padding-left: 12px;
+}
+
+.lobby-preset-fact::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Modus-Art: Auswahl-Plättchen (.wahl) */
+.lobby-mode-type-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lobby-mode-switch-btn.wahl {
+  padding: 11px 16px;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.lobby-mode-switch-btn.wahl.is-active {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 3px 0 var(--gegen-kante);
+}
+
+.lobby-mode-switch-btn.wahl:disabled {
+  cursor: default;
+  translate: 0 0;
+}
+
+.lobby-mode-switch-btn.wahl:disabled:not(.is-active) {
+  opacity: 0.55;
+}
+
+/* Spielerlimit: ein Hinweis-Zettel in Sonne */
+.lobby-player-limit-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--sonne) 30%, var(--papier));
+  color: var(--schrift);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  box-shadow: 0 3px 0 var(--papier-kante);
+}
+
+.lobby-player-limit-banner strong {
+  font-weight: 800;
+}
+
+.lobby-player-limit-banner svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--minus);
+}
+
+/* Die Modi: Kartenstapel im Schachteleinsatz (.einsatz/.stapel), aussortierte liegen verdeckt (.ist-raus) */
+.lobby-format-tile.stapel {
+  border: 0;
+  font-family: var(--druck);
+}
+
+/* In der Lobby ist „gewählt“ der Normalfall: der Stapel liegt einfach da. */
+.lobby-format-tile.stapel[aria-pressed='true'] {
+  translate: 0 0;
+  rotate: 0deg;
+  box-shadow:
+    0 1.5px 0 var(--k1), 0 3px 0 var(--k2), 0 4.5px 0 var(--k1), 0 6px 0 var(--k2), 0 7.5px 0 var(--k1),
+    0 17px 16px -9px rgb(var(--schatten) / 0.5);
+}
+
+.lobby-format-tile.stapel[aria-pressed='true']::after {
+  display: none;
+}
+
+.lobby-format-tile.stapel[aria-pressed='true']:hover:not(:disabled) {
+  translate: 0 -5px;
+  rotate: -1.2deg;
+}
+
+.lobby-format-tile.stapel:disabled {
+  cursor: default;
+}
+
+.lobby-format-tile.stapel:disabled:hover {
+  translate: 0 0;
+  rotate: 0deg;
+}
+
+.lobby-format-tile.stapel.ist-raus:disabled:hover {
+  translate: 0 5px;
+}
+
+.lobby-format-tile-body {
+  display: block;
+  min-width: 0;
+}
+
+.lobby-format-tile-name {
+  font-size: 13.5px;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Die Beschreibung bleibt für Vorleser und als Hinweis (title) erhalten. */
+.lobby-format-tile-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Rotation und Feinheiten: gestrichelte Felder auf dem Tisch */
+.lobby-rotation-box,
+.lobby-extra-settings {
+  display: grid;
+  gap: 18px;
+  padding: 16px 18px 18px;
+  border: 2px dashed var(--linie);
+  border-radius: 18px;
+  animation: landen 0.45s var(--feder) backwards;
+}
+
+.lobby-rotation-box {
+  gap: 12px;
+}
+
+.lobby-rotation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.lobby-rotation-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.lobby-rotation-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 6px;
+}
+
+.lobby-rot-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--f);
+  color: var(--auf);
+  font-weight: 800;
+  font-stretch: 96%;
+  font-size: 12px;
+  line-height: 1.1;
+  box-shadow: 0 2px 0 var(--fk, color-mix(in oklab, var(--f) 64%, #000));
+}
+
+.lobby-rot-arrow,
+.lobby-rot-more {
+  color: var(--schrift-3);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.lobby-rot-random-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--schrift-2);
+}
+
+.lobby-setting-group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Finale- und Varianten-Wahl: kleine Kartonteile, gewählt in der Gegenfarbe */
+.lobby-finale-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.lobby-top3-variant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lobby-top3-variant-grid.is-three-col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lobby-finale-option-card,
+.lobby-top3-variant-card {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 12px 13px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--papier);
+  color: var(--schrift);
+  font-family: var(--druck);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--papier-kante), 0 14px 14px -10px rgb(var(--schatten) / 0.4);
+  transition: translate 0.25s var(--feder), rotate 0.25s var(--feder), background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.lobby-finale-option-card:hover:not(:disabled),
+.lobby-top3-variant-card:hover:not(:disabled) {
+  translate: 0 -2px;
+}
+
+.lobby-finale-option-card.is-active,
+.lobby-top3-variant-card.is-active {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  translate: 0 -5px;
+  rotate: -1deg;
+  box-shadow: 0 4px 0 var(--gegen-kante), 0 20px 16px -12px rgb(var(--schatten) / 0.5);
+}
+
+.lobby-finale-option-card:disabled,
+.lobby-top3-variant-card:disabled {
+  cursor: default;
+}
+
+.lobby-finale-option-card:disabled:not(.is-active),
+.lobby-top3-variant-card:disabled:not(.is-active) {
+  opacity: 0.62;
+}
+
+.lobby-finale-option-head,
+.lobby-top3-variant-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1.1;
+}
+
+.lobby-finale-option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--gegen);
+  color: var(--gold);
+  font-size: 18px;
+  box-shadow: 0 2.5px 0 var(--gegen-kante);
+}
+
+.is-finale-random .lobby-finale-option-icon,
+.is-finale-none .lobby-finale-option-icon {
+  background: var(--tisch-tief);
+  color: var(--schrift-2);
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.13);
+}
+
+.lobby-finale-option-card.is-active .lobby-finale-option-icon {
+  background: var(--gold);
+  color: var(--tinte);
+  box-shadow: 0 2.5px 0 color-mix(in oklab, var(--gold) 62%, #000);
+}
+
+.lobby-finale-option-desc,
+.lobby-top3-variant-desc {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+.lobby-top3-variant-tag {
+  padding: 2.5px 6px;
+  border-radius: 99px;
+  background: var(--sonne);
+  color: var(--tinte);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Im Regelwerk (schmale Spalte): untereinander, ohne Beschreibung */
+.lobby-top3-variant-box.is-compact .lobby-top3-variant-grid {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.lobby-top3-variant-box.is-compact .lobby-top3-variant-card {
+  padding: 9px 11px;
+}
+
+.lobby-top3-variant-box.is-compact .lobby-top3-variant-desc {
+  display: none;
+}
+
+/* ---------- Timer-Regler ---------- */
+.lobby-timer-setting {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lobby-timer-setting-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.lobby-timer-setting-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-weight: 900;
+  font-stretch: 104%;
+  font-size: 13.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--gegen-kante);
+}
+
+.lobby-timer-setting-badge.is-violet {
+  background: var(--violett);
+  color: var(--creme);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--violett) 64%, #000);
+}
+
+.lobby-timer-setting-sub {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--schrift-3);
+}
+
+.lobby-timer-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-step-btn {
+  flex: none;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--papier);
+  color: var(--schrift-2);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-size: 12.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--papier-kante);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s, color 0.18s;
+}
+
+.lobby-step-btn:hover:not(:disabled) {
+  translate: 0 -1px;
+  color: var(--schrift);
+}
+
+.lobby-step-btn:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--papier-kante);
+}
+
+.lobby-step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Regler: eine Rille im Tisch, darauf ein Stein in der Gegenfarbe */
+.lobby-timer-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 70px;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lobby-timer-range::-webkit-slider-runnable-track {
+  height: 9px;
+  border-radius: 99px;
+  background: var(--tisch-tief);
+  box-shadow: inset 0 1.5px 0 rgb(var(--schatten) / 0.16);
+}
+
+.lobby-timer-range::-moz-range-track {
+  height: 9px;
+  border-radius: 99px;
+  background: var(--tisch-tief);
+  box-shadow: inset 0 1.5px 0 rgb(var(--schatten) / 0.16);
+}
+
+.lobby-timer-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -6.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gegen);
+  box-shadow: 0 3px 0 var(--gegen-kante), 0 6px 8px -4px rgb(var(--schatten) / 0.5);
+}
+
+.lobby-timer-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gegen);
+  box-shadow: 0 3px 0 var(--gegen-kante), 0 6px 8px -4px rgb(var(--schatten) / 0.5);
+}
+
+[data-ausgabe='nacht'] .lobby-timer-range::-webkit-slider-runnable-track {
+  background: var(--papier-kante);
+}
+
+[data-ausgabe='nacht'] .lobby-timer-range::-moz-range-track {
+  background: var(--papier-kante);
+}
+
+/* Advocatus-Timer: drei Zeilen */
+.lobby-ad-timers-box {
+  gap: 12px;
+}
+
+.lobby-ad-timers-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.lobby-ad-timer-subrow {
+  display: grid;
+  gap: 9px;
+  padding: 11px 13px 13px;
+  border-radius: 13px;
+  background: var(--papier);
+  box-shadow: 0 3px 0 var(--papier-kante);
+}
+
+.lobby-rules .lobby-ad-timer-subrow,
+.lobby-card .lobby-ad-timer-subrow {
+  background: var(--papier-2);
+  box-shadow: none;
+}
+
+.lobby-ad-timer-sublabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.lobby-ad-timer-sublabel svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* Timer zwischen den Runden (Rückfallansicht) */
+.lobby-between-timer-card {
+  width: 100%;
+  max-width: 640px;
+  padding: 14px 16px;
+}
+
+.lobby-ou-discussion-timers {
+  display: grid;
+  gap: 14px;
+}
+
+.lobby-game-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.lobby-guest-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px dashed var(--linie);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--schrift-2);
+}
+
+/* ==========================================================================
+   Im Spiel: Spielkopf, Rundenbanner, Auswertung, Fußzeile
+   ========================================================================== */
+.lobby-game-view {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* ---------- Spielkopf: über der Mitte liegt nur die Rundenleiste (.mitte__kopf im Mockup).
+   Lobby-Name, Code und „Zurück zur Lobby“ stehen im Kopf der App (rahmen.css). ---------- */
+.lobby-game-topbar {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  width: 100%;
+  max-width: 860px;
+  min-height: 48px;
+}
+
+.lobby-game-meta.rundenleiste {
+  min-width: 0;
+}
+
+.rundenleiste__mehr {
+  align-self: center;
+  margin-right: 2px;
+  color: var(--schrift-3);
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.lobby-game-topbar-right[hidden] {
+  display: none;
+}
+
+/* Die Rundenleiste zeigt den Fortschritt; der alte Balken bleibt im Markup, aber unsichtbar. */
+.lobby-progress-track {
+  display: none;
+}
+
+/* ---------- Rundenbanner: Uhr und „x/y abgestimmt“ ---------- */
+.lobby-round-banner {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  color: var(--schrift);
+}
+
+.lobby-round-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.lobby-round-timer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.lobby-round-phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-stretch: 116%;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--schrift-2);
+}
+
+.lobby-round-phase-pill svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.lobby-submission-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: var(--papier);
+  color: var(--schrift-2);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--papier-kante);
+}
+
+.lobby-submission-pill strong {
+  color: var(--schrift);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Die Uhr: eine Scheibe aus Karton, die bei den letzten Sekunden Zinnober wird und pocht */
+.lobby-round-timer-readout-wrap,
+.lobby-early-countdown {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  height: 46px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: var(--creme);
+  color: var(--tinte);
+  rotate: 4deg;
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--creme) 80%, var(--tinte)), 0 12px 12px -6px rgb(var(--schatten) / 0.5);
+}
+
+.lobby-round-timer-readout-wrap > svg {
+  display: none;
+}
+
+.lobby-round-timer-readout {
+  translate: 0 -1px;
+}
+
+.lobby-round-banner[data-timer-state='urgent'] .lobby-round-timer-readout-wrap {
+  background: var(--zinnober);
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--zinnober) 64%, #000), 0 12px 12px -6px rgb(var(--schatten) / 0.5);
+  animation: pulsschlag 1s var(--weich) infinite;
+}
+
+.lobby-round-banner[data-timer-state='finished'] .lobby-round-timer-readout-wrap {
+  rotate: 0deg;
+  background: var(--tisch-tief);
+  color: var(--schrift-3);
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.14);
+}
+
+.lobby-round-banner[data-timer-state='paused'] .lobby-round-timer-readout-wrap {
+  rotate: 0deg;
+}
+
+/* Restzeit als Rille im Tisch, gefüllt in der Modusfarbe */
+.lobby-round-timer-track,
+.lobby-submission-mini-track {
+  position: relative;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--tisch-tief);
+  box-shadow: inset 0 1.5px 0 rgb(var(--schatten) / 0.16);
+  overflow: hidden;
+}
+
+[data-ausgabe='nacht'] .lobby-round-timer-track,
+[data-ausgabe='nacht'] .lobby-submission-mini-track {
+  background: var(--papier-kante);
+}
+
+.lobby-round-timer-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--f, var(--kobalt));
+  transition: width 0.25s linear, background 0.3s;
+}
+
+.lobby-round-banner[data-timer-state='urgent'] .lobby-round-timer-fill {
+  background: var(--zinnober);
+}
+
+.lobby-round-timer-fill.is-early {
+  background: var(--plus);
+}
+
+.lobby-submission-mini-track {
+  height: 5px;
+}
+
+.lobby-submission-mini-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--plus);
+  transition: width 0.4s var(--weich);
+}
+
+.lobby-early-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--schrift-2);
+}
+
+.lobby-early-label svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--plus);
+}
+
+.lobby-early-label strong {
+  color: var(--schrift);
+  font-weight: 900;
+}
+
+.lobby-early-countdown {
+  background: var(--gruen);
+  color: var(--tinte);
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--gruen) 64%, #000), 0 12px 12px -6px rgb(var(--schatten) / 0.5);
+}
+
+/* ---------- Rundenauswertung: .auswertung / .pille (Systemteile) ---------- */
+.round-summary { display: grid; gap: 18px; width: 100%; max-width: 900px; }
+.round-summary .block-titel { margin: 0; }
+.round-summary .auswertung__summe { text-align: right; }
+.round-summary__total { font: inherit; }
+.auswertung__zeile[data-points-sign='minus'] .auswertung__summe { color: var(--minus); }
+.auswertung__zeile[data-is-me] .round-summary__name { box-shadow: inset 0 -3px 0 var(--sonne); }
+.round-summary__name { min-width: 0; padding: 1px 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Pille mit Zahl: Klartext unsichtbar (Vorleser/Tests), sichtbar die gesetzte Fassung. */
+.pille.pille--zahl { gap: 0; font-size: 0; padding: 0; }
+.pille__sicht { display: inline-flex; align-items: center; gap: 7px; padding: 4px 4px 4px 10px; font-size: 12.5px; }
+.pille--plus { --pc: var(--gruen); }
+.pille--minus { --pc: var(--zinnober); }
+.pille--plus b, .pille--minus b { color: var(--tinte); }
+
+/* ---------- Fußzeile unter jeder Auflösung: .rundenfuss ---------- */
+.lobby-round-footer {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+  animation: landen 0.55s var(--feder) backwards; animation-delay: 0.9s;
+}
+.lobby-round-footer .lobby-guest-sync-hint { flex-basis: 100%; }
+
+/* Rundenbanner: Hat der Hauptbereich eine eigene Uhr bzw. Sitzreihe, entfallen Timer bzw. Zähler. */
+.lobby-shell__main:has([data-uhr]) .lobby-round-banner .lobby-round-timer-readout-wrap,
+.lobby-shell__main:has([data-uhr]) .lobby-round-banner .lobby-round-timer-track,
+.lobby-shell__main:has(.sitzreihe) .lobby-round-banner .lobby-submission-pill,
+.lobby-shell__main:has(.sitzreihe) .lobby-round-banner .lobby-submission-mini-track { display: none; }
+.lobby-shell__main:has([data-uhr]):has(.sitzreihe) .lobby-round-banner:not(.is-early-resolve) { display: none; }
+
+/* ---------- Verbinden ---------- */
+.lobby-connecting-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 460px;
+  margin: 40px auto;
+  padding: 34px 26px 26px;
+  border-radius: 20px;
+  background: var(--papier);
+  color: var(--schrift);
+  text-align: center;
+  box-shadow: 0 5px 0 var(--papier-kante), 0 24px 30px -20px rgb(var(--schatten) / 0.55);
+  animation: landen 0.55s var(--feder) backwards;
+}
+
+.lobby-connecting-card h2 {
+  margin: 6px 0 0;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.lobby-connecting-card p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--schrift-2);
+}
+
+/* ==========================================================================
+   Dialoge und Hinweise der Lobby
+   ========================================================================== */
+.play-modal.lobby-confirm-modal,
+.play-modal.lobby-qr-modal,
+.play-modal.lobby-entry-modal {
+  border: 0;
+  border-radius: 22px;
+  background: var(--papier);
+  color: var(--schrift);
+  box-shadow: 0 6px 0 var(--papier-kante), 0 30px 40px -18px rgb(var(--schatten) / 0.6);
+  animation: landen 0.45s var(--feder) backwards;
+}
+
+.lobby-confirm-modal {
+  max-width: 420px;
+}
+
+.lobby-qr-modal {
+  max-width: 400px;
+}
+
+.lobby-confirm-text {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--schrift-2);
+}
+
+/* Knöpfe der Lobby-Dialoge: Haupthandlung Zinnober, die andere leise */
+.lobby-confirm-modal .play-btn-primary,
+.lobby-entry-modal .play-btn-primary,
+.lobby-confirm-modal .play-btn-secondary,
+.lobby-entry-modal .play-btn-secondary {
+  --kf: var(--zinnober);
+  --kk: color-mix(in oklab, var(--zinnober) 64%, #000);
+  --ka: var(--tinte);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  padding: 0.8em 1.25em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--kf);
+  color: var(--ka);
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 106%;
+  font-size: 15.5px;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--kk), 0 14px 14px -7px rgb(var(--schatten) / 0.38);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s;
+}
+
+.lobby-confirm-modal .play-btn-primary:active,
+.lobby-entry-modal .play-btn-primary:active {
+  translate: 0 4px;
+  transition-duration: 0.04s;
+  box-shadow: 0 1px 0 var(--kk), 0 3px 5px -3px rgb(var(--schatten) / 0.35);
+}
+
+.lobby-confirm-modal .play-btn-secondary,
+.lobby-entry-modal .play-btn-secondary {
+  background: transparent;
+  color: var(--schrift-2);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px var(--linie);
+}
+
+.lobby-confirm-modal .play-btn-secondary:hover,
+.lobby-entry-modal .play-btn-secondary:hover {
+  color: var(--schrift);
+  box-shadow: inset 0 0 0 2px var(--schrift-3);
+}
+
+.lobby-confirm-modal .play-btn-secondary:active,
+.lobby-entry-modal .play-btn-secondary:active {
+  translate: 0 1px;
+  box-shadow: inset 0 0 0 2px var(--schrift);
+}
+
+/* QR-Dialog: Code als Plättchen, Link im Tisch, Knöpfe als Stanzteile */
+.lobby-qr-zoom-body {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.lobby-qr-zoom-frame {
+  width: min(260px, 70vw);
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--zettel);
+  color: var(--tinte);
+  --qr-light: var(--zettel);
+  box-shadow: 0 4px 0 var(--papier-kante), 0 16px 18px -12px rgb(var(--schatten) / 0.45);
+  rotate: -1.5deg;
+}
+
+.lobby-qr-zoom-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lobby-qr-zoom-code.code {
+  margin: 0;
+}
+
+.lobby-qr-zoom-code.code .plaettchen {
+  width: 34px;
+  height: 46px;
+  border-radius: 9px;
+  background: var(--sonne);
+  color: var(--tinte);
+  font-size: 23px;
+  box-shadow: 0 3.5px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+.lobby-link-input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tisch);
+  color: var(--schrift);
+  font-family: var(--druck);
+  font-weight: 700;
+  font-size: 13.5px;
+  text-align: center;
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.14);
+}
+
+.lobby-qr-zoom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.lobby-icon-action-btn {
+  --kf: var(--papier);
+  --kk: var(--papier-kante);
+  --ka: var(--schrift);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.62em 0.95em;
+  border: 0;
+  border-radius: 11px;
+  background: var(--kf);
+  color: var(--ka);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: 13px;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--kk), 0 12px 12px -7px rgb(var(--schatten) / 0.35);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s;
+}
+
+.lobby-icon-action-btn:hover {
+  translate: 0 -1px;
+}
+
+.lobby-icon-action-btn:active {
+  translate: 0 3px;
+  transition-duration: 0.04s;
+  box-shadow: 0 1px 0 var(--kk);
+}
+
+.lobby-icon-action-btn.is-accent {
+  --kf: var(--zinnober);
+  --kk: color-mix(in oklab, var(--zinnober) 64%, #000);
+  --ka: var(--tinte);
+}
+
+/* Lobby erstellen / beitreten: Farbe = eigener Spielstein */
+.lobby-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 9px;
+  padding-top: 4px;
+}
+
+.lobby-color-swatch.stein {
+  --g: 34px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: translate 0.2s var(--feder);
+}
+
+.lobby-color-swatch.stein:hover {
+  translate: 0 -3px;
+}
+
+.lobby-color-swatch.stein.is-selected,
+.lobby-color-swatch.stein[aria-pressed='true'] {
+  translate: 0 -4px;
+  outline: 3px solid var(--schrift);
+  outline-offset: 3px;
+}
+
+.lobby-code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 900;
+}
+
+.lobby-form-error {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--minus) 16%, var(--papier));
+  color: var(--minus);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Hinweis (Toast) der Lobby: wie .hinweis im System */
+.lobby-shell .play-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 74px;
+  z-index: 95;
+  max-width: calc(100vw - 30px);
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  transform: none;
+  translate: -50% 0;
+  box-shadow: 0 4px 0 var(--gegen-kante), 0 16px 22px -10px rgb(var(--schatten) / 0.5);
+  animation: landen 0.4s var(--feder) backwards;
+}
+
+/* ---------- Startseite: Einstieg in die Lobby ---------- */
+.lobby-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px 18px;
+}
+
+.lobby-entry-btn {
+  --kh: 6px;
+  padding: 0.95em 1.45em;
+  border-radius: 17px;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+/* ==========================================================================
+   Breiten
+   ========================================================================== */
+
+/* Handy */
+@media (max-width: 759px) {
+  .lobby-format-tile.stapel {
+    padding: 8px;
+    border-radius: 10px;
+  }
+
+  .lobby-format-tile-name {
+    font-size: 11.5px;
+  }
+
+  .lobby-top3-variant-grid,
+  .lobby-top3-variant-grid.is-three-col {
+    grid-template-columns: 1fr;
+  }
+
+  .lobby-shell .play-card {
+    padding: 18px 18px 20px;
+    border-radius: 20px;
+  }
+
+  .lobby-shell .play-card::before {
+    inset: 7px;
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 719px) {
+  .lobby-shell .play-toast {
+    bottom: 96px;
+  }
+}
+
+@media (max-width: 520px) {
+  .lobby-entry-btn {
+    flex: 1 1 100%;
+  }
+
+  .lobby-round-footer .lobby-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Anleitung in der Shell: Spaltenbreite folgt Rücken (64 px) bzw. Blatt (316 px);
+   unter 1200 px liegt das Blatt offen im Reiter „Regeln“ (wie .seitenreiter im Mockup). */
+@media (min-width: 1200px) {
+  .lobby-shell { --lobby-shell-rules-w: 64px; --lobby-shell-side-w: 344px; transition: grid-template-columns 0.5s var(--weich); }
+  .lobby-shell[data-rules-collapsed='false'] { --lobby-shell-rules-w: 316px; }
+}
+@media (max-width: 1199px) {
+  .lobby-shell__rules .anleitung,
+  .lobby-shell__rules .anleitung[data-offen] { width: auto; }
+  .lobby-shell__rules .anleitung__ruecken,
+  .lobby-shell__rules .anleitung__zu { display: none; }
+  .lobby-shell__rules .anleitung__blatt { width: auto; opacity: 1; pointer-events: auto; transform: none; }
+}
+
+/* ==========================================================================
+   Einsteiger-Modus (Warteraum-Schalter) & Just-in-time Intro-Karte
+   ========================================================================== */
+
+.lobby-intro-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 17px;
+  border-radius: 17px;
+  background: var(--papier);
+  color: var(--schrift);
+  box-shadow: 0 5px 0 var(--papier-kante), 0 18px 18px -13px rgb(var(--schatten) / 0.42);
+}
+
+.lobby-intro-toggle-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lobby-intro-toggle-copy .abschnitt-titel {
+  margin: 0;
+}
+
+.lobby-intro-toggle-copy .lobby-card-hint {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.lobby-switch-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px 8px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--schrift) 10%, var(--papier));
+  color: var(--schrift);
+  font-family: var(--druck);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--papier-kante);
+  transition: background 0.2s, color 0.2s, translate 0.2s var(--feder), box-shadow 0.2s;
+}
+
+.lobby-switch-btn:hover:not(:disabled) {
+  translate: 0 -2px;
+}
+
+.lobby-switch-btn.is-on {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 3px 0 var(--gegen-kante);
+}
+
+.lobby-switch-btn:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.lobby-switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 22%, transparent);
+  transition: background 0.2s;
+}
+
+.lobby-switch-btn.is-on .lobby-switch-track {
+  background: var(--gruen, #2ea86a);
+}
+
+.lobby-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--papier);
+  box-shadow: 0 1px 3px rgb(var(--schatten) / 0.35);
+  transition: translate 0.22s var(--feder);
+}
+
+.lobby-switch-btn.is-on .lobby-switch-thumb {
+  translate: 16px 0;
+}
+
+.lobby-switch-label {
+  min-width: 34px;
+  text-align: left;
+}
+
+/* Just-in-time Intro-Karte im Spiel */
+.lobby-intro-card__body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.lobby-intro-card__icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.lobby-intro-card__icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+.lobby-intro-card__title {
+  margin: 0;
+  font-family: var(--druck);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.lobby-intro-card__summary {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+.lobby-intro-tableau {
+  display: grid;
+  gap: 14px;
+}
+
+.lobby-intro-tableau__heading {
+  margin: 0;
+  font-family: var(--druck);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.lobby-intro-goal,
+.lobby-intro-points {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--schrift) 6%, var(--papier));
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.lobby-intro-goal strong,
+.lobby-intro-points strong {
+  font-weight: 800;
+}
+
+.lobby-intro-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+  counter-reset: intro-step;
+}
+
+.lobby-intro-steps li {
+  counter-increment: intro-step;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: start;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.lobby-intro-steps li::before {
+  content: counter(intro-step);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-family: var(--druck);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.lobby-intro-progress {
+  display: grid;
+  gap: 6px;
+}
+
+.lobby-intro-progress__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lobby-intro-progress__count {
+  font-family: var(--druck);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.lobby-intro-progress__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--schrift) 12%, transparent);
+  overflow: hidden;
+}
+
+.lobby-intro-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gruen, #2ea86a);
+  transition: width 0.28s var(--feder);
+}
+
+.lobby-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.lobby-intro-ready-btn {
+  flex: 1 1 200px;
+}
+
+.lobby-intro-ready-btn.is-ready {
+  opacity: 0.82;
+}
+
+.lobby-intro-spectator-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+@media (max-width: 600px) {
+  .lobby-intro-toggle-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lobby-switch-btn {
+    align-self: flex-start;
+  }
+
+  .lobby-intro-skip-btn {
+    flex: 1 1 100%;
+  }
+}

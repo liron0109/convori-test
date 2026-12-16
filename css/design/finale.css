@@ -1,0 +1,1682 @@
+/* ==========================================================================
+   IMPULS · Paket „finale“
+   Die drei Finales (All-In-Wette, Risiko-Leiter, Großes Duell) und der Endscreen,
+   gebaut aus den Teilen des Mockups (Szenen „runde“ und „aufloesung“):
+   .buehne mit Karte im .kartenplatz, Tableau „Dein Zug“, Sitzreihe mit Minikarten,
+   .frage / .block-titel / .auswertung / .rundenfuss in der Auflösung.
+
+   Finales haben keine Druckfarbe: Karte und gesetztes Tableau liegen in der
+   Gegenfarbe, Gold ist der Akzent. Gold steht nur als Fläche (Münze, Siegel,
+   Medaille), nie als Schrift – auf der hellen Nacht-Gegenfarbe wäre sie unlesbar.
+
+   Bewegung nur aus dem System (landen, plopp, wippen, wackeln, stempeln,
+   karte-fallen, stein-faellt, krone-auf, Minikarte dreht um). Jede Auflösung
+   hängt an ihrer Ankunftszeit: Das Bühnen-Element trägt --fin-t (negativ, ms seit
+   Ankunft), jedes Teil --ab (sein Einsatz). Neuzeichnen setzt so nichts zurück.
+   .fin-fertig = Endzustand ohne Bewegung. „Animationen aus“ regelt rahmen.css.
+   ========================================================================== */
+
+:root {
+  --finale-gold-kante: color-mix(in oklab, var(--gold) 58%, #000);
+}
+
+/* ---------- Siegel: Goldmünze mit dem Zeichen des Finales ---------- */
+
+.finale-siegel {
+  --g: 24px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--g);
+  height: var(--g);
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--tinte);
+  font-size: calc(var(--g) * 0.6);
+  line-height: 0;
+  box-shadow: 0 2px 0 var(--finale-gold-kante);
+}
+
+.finale-siegel .z {
+  width: 1em;
+  height: 1em;
+}
+
+.finale-siegel .z-k,
+.fin-modus__k .z-k {
+  display: inline;
+}
+
+.finale-siegel .z-f,
+.fin-modus__k .z-f {
+  display: none;
+}
+
+/* Hinweis vor dem Finale (Spielkopf der letzten Auflösung). */
+.finale-next {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 6px 13px 6px 10px;
+  border-radius: 11px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: 13.5px;
+  line-height: 1.2;
+  box-shadow: 0 3px 0 var(--gegen-kante), 0 12px 14px -9px rgb(var(--schatten) / 0.4);
+}
+
+.finale-next::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* Goldmünze: Chip für Einsätze und Pots. */
+.chip.fin-muenze {
+  background: var(--gold);
+  color: var(--tinte);
+  box-shadow: 0 2.5px 0 var(--finale-gold-kante);
+}
+
+.chip.chip--gross.fin-muenze {
+  box-shadow: 0 4px 0 var(--finale-gold-kante);
+}
+
+/* ---------- Bühne ---------- */
+
+.fin {
+  container: fin / inline-size;
+  width: 100%;
+  min-width: 0;
+}
+
+.lobby-finale-stage.fin {
+  display: grid;
+  gap: 26px;
+  justify-items: center;
+  align-content: start;
+}
+
+.fin .buehne {
+  align-items: start;
+}
+
+.fin .buehne__seite {
+  gap: 30px;
+  align-content: start;
+  padding-top: 14px;
+}
+
+.fin-unten {
+  display: grid;
+  grid-template-columns: minmax(0, 344px) minmax(0, 1fr);
+  gap: 30px clamp(22px, 4cqw, 46px);
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+}
+
+.fin-unten > :only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 420px;
+}
+
+.fin-rundenfuss {
+  width: 100%;
+}
+
+/* ---------- Bewegung: Einsatz aus --ab, Ankunft aus --fin-t ---------- */
+
+.fin .zeigt,
+.fin .stempel.knallt,
+.fin .wackelt,
+.fin .krone {
+  animation-delay: calc(var(--ab, 0ms) + var(--fin-t, 0ms));
+}
+
+.fin-plopp {
+  animation: plopp 0.45s var(--feder) calc(var(--ab, 0ms) + var(--fin-t, 0ms)) both;
+}
+
+.fin-fertig .zeigt,
+.fin-fertig .stempel.knallt,
+.fin-fertig .wackelt,
+.fin-fertig .krone,
+.fin-fertig .fin-plopp,
+.fin-fertig .sitz__plus,
+.fin-fertig .stein {
+  animation: none;
+}
+
+@keyframes fin-aufdecken {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+
+@keyframes fin-voll {
+  from { opacity: 1; filter: none; scale: 1; }
+}
+
+/* ---------- Die Karte: alte Kartenklassen neutralisieren ---------- */
+
+.fin-karte.play-card,
+.fin-karte.lobby-live-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  overflow: visible;
+  cursor: auto;
+  touch-action: auto;
+  transition: none;
+}
+
+.fin-karte .karte__titel.play-card-format-badge {
+  display: block;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: 3.05cqw;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.fin-karte .kf.play-main-content {
+  gap: 5.5cqw;
+  margin: 0;
+  padding: 0;
+}
+
+.fin-karte .kf__text.play-main-text {
+  margin: 0;
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.03;
+  letter-spacing: -0.008em;
+  color: inherit;
+  text-align: left;
+}
+
+.fin-karte .kf__text.t-xl { font-size: 13.4cqw; font-stretch: 88%; font-weight: 900; line-height: 0.96; letter-spacing: -0.02em; }
+.fin-karte .kf__text.t-l { font-size: 9.6cqw; line-height: 1; }
+.fin-karte .kf__text.t-m { font-size: 7.7cqw; }
+.fin-karte .kf__text.t-s { font-size: 6.4cqw; }
+.fin-karte .kf__text.t-xs { font-size: 5.05cqw; font-weight: 650; font-stretch: 88%; line-height: 1.13; }
+.fin-karte .kf__text.fin-t-xxs { font-size: 4.3cqw; }
+
+/* Finalkarte: Gegenfarbe, Gold als kurzer Strich über dem Text. */
+.fin-karte[data-farbe='finale'] .kf::before {
+  content: '';
+  flex: none;
+  width: 15cqw;
+  height: 1.7cqw;
+  border-radius: 99px;
+  background: var(--gold);
+}
+
+.fin-karte__satz {
+  margin: 0;
+  font-size: 4.4cqw;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.82;
+  text-wrap: pretty;
+}
+
+/* Auf der Gegenfarbe wäre der cremefarbene Zeitrand nachts unsichtbar: Gold. */
+.fin-karte[data-farbe='finale'] ~ .zeitrand rect {
+  stroke: var(--gold);
+}
+
+.fin-karte[data-farbe='finale'] ~ .zeitrand circle {
+  fill: var(--gold);
+}
+
+/* Kartenfuß „welcher Modus“: Minikarte in Druckfarbe, Zeile, Name, ggf. Pot. */
+.fin-modus {
+  display: flex;
+  align-items: center;
+  gap: 3.4cqw;
+  min-width: 0;
+  padding-top: 3.4cqw;
+  border-top: 0.5cqw dashed color-mix(in oklab, currentColor 34%, transparent);
+}
+
+.fin-modus__k {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 9.4cqw;
+  aspect-ratio: 5 / 7;
+  border-radius: 1.5cqw;
+  rotate: -6deg;
+  background: var(--f);
+  color: var(--auf);
+  box-shadow: 0 0.7cqw 0 color-mix(in oklab, var(--f) 64%, #000);
+}
+
+.fin-modus__k .z {
+  width: 62%;
+  height: auto;
+}
+
+.fin-modus__text {
+  display: grid;
+  gap: 1cqw;
+  min-width: 0;
+  flex: 1;
+}
+
+.fin-modus__text small {
+  font-weight: 700;
+  font-stretch: 104%;
+  font-size: 3.1cqw;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.fin-modus__text b {
+  overflow: hidden;
+  font-weight: 900;
+  font-stretch: 96%;
+  font-size: 5cqw;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fin-modus .chip {
+  flex: none;
+}
+
+/* Entweder-oder als Stufe: Die Hälften sind Tasten. */
+.fin-karte button.eo__h {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.fin-karte button.eo__b {
+  color: var(--gegen-auf);
+}
+
+/* ---------- Tableau: alte .lobby-card-Maße neutralisieren ---------- */
+
+.tableau.fin-zug,
+.tableau.fin-zug.lobby-card,
+.tableau.fin-auszahlung {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  padding: 24px 20px 22px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--tf);
+  color: var(--ta);
+  box-shadow: 0 5px 0 var(--tk), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.tableau.fin-zug.ist-gesetzt,
+.tableau.fin-auszahlung {
+  --tf: var(--gegen);
+  --ta: var(--gegen-auf);
+  --tk: var(--gegen-kante);
+}
+
+.tableau.fin-zug > *,
+.fin-auszahlung__text > * {
+  margin: 0;
+}
+
+:is(.fin-zug, .fin-auszahlung) .tableau__fahne {
+  position: absolute;
+  left: 20px;
+  top: -13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sonne);
+  color: var(--tinte);
+  font-size: 11px;
+  rotate: -3deg;
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+:is(.fin-zug, .fin-auszahlung) .tableau__fahne:has(.finale-siegel) {
+  padding: 3px 10px 3px 4px;
+  background: var(--gold);
+  box-shadow: 0 3px 0 var(--finale-gold-kante);
+}
+
+.tableau__fahne .finale-siegel {
+  --g: 19px;
+  background: var(--tinte);
+  color: var(--gold);
+  box-shadow: none;
+}
+
+.fin-zug h3 {
+  display: block;
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 96%;
+  font-size: 22px;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  color: inherit;
+}
+
+:is(.fin-zug, .fin-auszahlung) p {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: inherit;
+  opacity: 0.82;
+}
+
+:is(.fin-zug, .fin-auszahlung) p.tableau__gross,
+.fin-gross {
+  margin: 0;
+  opacity: 1;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.fin-zug .tableau__zeile {
+  margin: 2px 0 0;
+  min-width: 0;
+}
+
+.fin-zug .tableau__zeile > span:last-child {
+  min-width: 0;
+}
+
+.fin-zug .tableau__zeile .stein.lobby-avatar {
+  --g: 30px;
+  width: var(--g);
+  height: var(--g);
+}
+
+.fin-zug .wartepunkte {
+  margin: 2px 0 0;
+  align-self: flex-start;
+}
+
+.fin-zug .tableau__los,
+.fin-zug .tableau__los.lobby-eo-submit-row,
+.fin-zug .tableau__los.finale-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px 14px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.fin-zug .tableau__los small {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+/* Knöpfe: Systemknöpfe gegen die alten .lobby-btn-Werte absichern. */
+.fin .lobby-btn.knopf {
+  --kf: var(--papier);
+  --kk: var(--papier-kante);
+  --ka: var(--schrift);
+  --kh: 5px;
+  padding: 0.8em 1.25em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--kf);
+  color: var(--ka);
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  transform: none;
+  box-shadow: 0 var(--kh) 0 var(--kk), 0 calc(var(--kh) + 9px) 14px -7px rgb(var(--schatten) / 0.38);
+}
+
+.fin .lobby-btn.knopf--haupt { --kf: var(--zinnober); --kk: color-mix(in oklab, var(--zinnober) 64%, #000); --ka: var(--tinte); }
+.fin .lobby-btn.knopf--tinte { --kf: var(--gegen); --kk: var(--gegen-kante); --ka: var(--gegen-auf); }
+.fin .lobby-btn.knopf--gruen { --kf: var(--gruen); --kk: color-mix(in oklab, var(--gruen) 64%, #000); --ka: var(--tinte); }
+
+.fin .lobby-btn.knopf:hover {
+  translate: 0 -1px;
+  transform: none;
+  background: var(--kf);
+  box-shadow: 0 calc(var(--kh) + 1px) 0 var(--kk), 0 calc(var(--kh) + 11px) 16px -7px rgb(var(--schatten) / 0.4);
+}
+
+.fin .lobby-btn.knopf:active {
+  translate: 0 calc(var(--kh) - 1px);
+  transition-duration: 0.04s;
+  box-shadow: 0 1px 0 var(--kk), 0 3px 5px -3px rgb(var(--schatten) / 0.35);
+}
+
+.fin .lobby-btn.knopf--gross {
+  --kh: 6px;
+  padding: 0.95em 1.45em;
+  border-radius: 17px;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.fin .lobby-btn.knopf:disabled {
+  opacity: 0.42;
+  filter: saturate(0.35);
+  pointer-events: none;
+}
+
+.fin .lobby-btn.knopf .z {
+  width: 1.1em;
+  height: 1.1em;
+  font-size: 1.1em;
+}
+
+/* Auswahl-Teile im Tableau (Lager, Urteil, Spieler): große Plättchen. */
+.fin-wahlen {
+  display: grid;
+  gap: 9px;
+}
+
+.wahl.fin-wahl {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--papier-2);
+  color: var(--schrift);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.1;
+  text-align: left;
+  box-shadow: 0 4px 0 var(--papier-kante);
+  cursor: pointer;
+}
+
+.wahl.fin-wahl:hover {
+  translate: 0 -2px;
+  box-shadow: 0 6px 0 var(--papier-kante);
+}
+
+.wahl.fin-wahl[aria-pressed='true'] {
+  translate: 0 3px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 1px 0 var(--gegen-kante);
+}
+
+.fin-wahl > .z {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.fin-wahl .stein.lobby-avatar {
+  --g: 38px;
+  width: var(--g);
+  height: var(--g);
+}
+
+.fin-wahl__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fin-wahl__text strong {
+  overflow: hidden;
+  font-size: 21px;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fin-wahl__text > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.8;
+}
+
+/* Regler (Einsatz über 10 Punkte, Grenze ziehen): Bahn mit Goldmünze. */
+.fin-regler {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fin-regler::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--tisch-tief);
+  box-shadow: inset 0 1.5px 0 rgb(var(--schatten) / 0.16);
+}
+
+.fin-regler::-moz-range-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--tisch-tief);
+}
+
+.fin-regler::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 3px 0 var(--finale-gold-kante);
+}
+
+.fin-regler::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 3px 0 var(--finale-gold-kante);
+}
+
+/* ---------- Sitzreihe ---------- */
+
+.fin-sitzreihe .sitze {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+
+.fin-sitz .stein.lobby-avatar {
+  --g: 30px;
+  width: var(--g);
+  height: var(--g);
+  margin-top: -16px;
+  z-index: 2;
+}
+
+/* Lange Namen („Maya (Bot)“) laufen nicht ineinander. */
+.fin-sitz .sitz__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Minikarte fällt einmal ein, danach liegt sie. */
+.fin-sitz.ist-drin .minikarte {
+  animation-delay: var(--fin-fall, 0ms);
+}
+
+.fin-sitz.fin-lag .minikarte {
+  animation: none;
+}
+
+/* Aufdecken: Minikarten drehen nacheinander um. */
+.fin-sitz.fin-dreht .minikarte {
+  display: block;
+  animation: fin-aufdecken 0.6s var(--weich) calc(var(--ab, 0ms) + var(--fin-t, 0ms)) both;
+}
+
+.fin-sitz .sitz__plus {
+  animation-delay: calc(var(--chip, 0ms) + var(--fin-t, 0ms));
+}
+
+.fin-sitz[data-wahl='gold'] { --mf: var(--gold); --ma: var(--tinte); --mk: var(--finale-gold-kante); }
+.fin-sitz[data-wahl='weg'] { --mf: var(--tisch-tief); --ma: var(--schrift-3); --mk: var(--papier-kante); }
+
+.fin-sitz[data-wahl='stein'] .minikarte__vorn {
+  background: var(--c);
+  color: var(--auf);
+  box-shadow: 0 2.5px 0 color-mix(in oklab, var(--c) 62%, #000), 0 8px 8px -5px rgb(var(--schatten) / 0.5);
+}
+
+.fin-sitz .minikarte__vorn b {
+  font-size: 17px;
+}
+
+.fin-sitz .minikarte__vorn small {
+  font-size: 9.5px;
+}
+
+/* Wer gerade nichts legt, hat einen ruhigen Platz. */
+.fin-sitz--still .sitz__slot::before {
+  content: '';
+  animation: none;
+}
+
+.fin-sitz--still .sitz__slot {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--linie) 55%, transparent);
+}
+
+.fin-sitz--out {
+  opacity: 0.62;
+}
+
+.fin-sitz--out .stein {
+  filter: grayscale(0.7);
+}
+
+/* ==========================================================================
+   All-In-Wette
+   ========================================================================== */
+
+.allin-stake__field {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.allin-stake__readout.zaehlwerk {
+  padding: 4px;
+}
+
+.allin-stake__readout.zaehlwerk button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: var(--papier-2);
+  font-family: var(--druck);
+  font-size: 23px;
+  color: var(--schrift);
+  cursor: pointer;
+}
+
+.allin-stake__readout.zaehlwerk button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.allin-stake__readout.zaehlwerk output {
+  min-width: 8.6em;
+  padding: 0 6px;
+  font-size: 14px;
+  color: var(--schrift-2);
+}
+
+.allin-stake__readout.zaehlwerk output strong {
+  margin-right: 3px;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--schrift);
+  font-variant-numeric: tabular-nums;
+}
+
+.allin-stake__quick,
+.allin-stake__quick.lobby-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.allin-stake__quick .wahl:not([aria-pressed='true']) {
+  background: var(--papier-2);
+}
+
+.allin-stake__payout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+}
+
+.allin-stake__payout > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.allin-stake__payout dt {
+  color: var(--schrift-3);
+}
+
+.allin-stake__payout dd {
+  margin: 0;
+}
+
+/* Schmale Leiste während der Finalrunde. */
+.allin-strip {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  width: 100%;
+  max-width: 860px;
+  padding: 7px 14px 8px 8px;
+  border-radius: 14px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  box-shadow: 0 4px 0 var(--gegen-kante), 0 16px 18px -14px rgb(var(--schatten) / 0.5);
+}
+
+.allin-strip__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--tinte);
+  box-shadow: 0 2px 0 var(--finale-gold-kante);
+}
+
+.allin-strip__badge .finale-siegel {
+  --g: 19px;
+  background: var(--tinte);
+  color: var(--gold);
+  box-shadow: none;
+}
+
+.allin-strip__bedingung strong {
+  font-weight: 900;
+}
+
+.allin-strip__chips {
+  display: inline-flex;
+  margin-left: auto;
+  padding-left: 7px;
+}
+
+.allin-strip__chip {
+  width: 21px;
+  height: 21px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--c, var(--gold));
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--c, var(--gold)) 60%, #000), 0 0 0 2px var(--gegen);
+}
+
+.allin-strip__eigen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Auszahlung: Tableau in der Gegenfarbe, die Einsätze decken an den Sitzen auf. */
+.allin-result.fin-auszahlung {
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 18px clamp(20px, 4cqw, 44px);
+  align-items: center;
+  max-width: 860px;
+  padding: 28px 24px 24px;
+}
+
+.fin-auszahlung__text {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fin-auszahlung .allin-result__own {
+  margin: 4px 0 0;
+}
+
+.fin-auszahlung .sitzreihe {
+  padding: 0;
+}
+
+.fin-auszahlung .sitzreihe__stand,
+.fin-auszahlung .sitzreihe__stand b {
+  color: inherit;
+}
+
+.fin-auszahlung .sitzreihe__stand {
+  opacity: 0.75;
+}
+
+.fin-auszahlung .sitz__slot {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 28%, transparent);
+}
+
+.fin-auszahlung .sitz.ist-drin .sitz__slot {
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Risiko-Leiter
+   ========================================================================== */
+
+/* Die Leiter: Stufen-Karten wie die Rundenleiste, nur groß und ansteigend. */
+.ladder {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.ladder__fahne {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--schrift-3);
+}
+
+.ladder__fahne .finale-siegel {
+  --g: 20px;
+}
+
+.ladder__steps {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(10px, 4cqw, 20px);
+  margin: 0;
+  padding: 38px 0 0;
+  list-style: none;
+}
+
+.ladder__step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  margin-bottom: calc(var(--s) * 14px);
+}
+
+.ladder__karte {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 86px;
+  border-radius: 10px;
+  rotate: calc((var(--s) - 1) * 3deg);
+  background: var(--f);
+  color: var(--auf);
+  font-size: 32px;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--f) 64%, #000), 0 14px 14px -9px rgb(var(--schatten) / 0.5);
+  transition: translate 0.3s var(--feder);
+}
+
+.ladder__karte > .z {
+  width: 1em;
+  height: 1em;
+}
+
+/* Kommende Stufe: Rückseite. */
+.ladder__karte.ist-verdeckt {
+  --f: var(--zinnober);
+}
+
+.ladder__karte.ist-verdeckt::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.5px solid rgba(251, 246, 234, 0.6);
+  border-radius: 6px;
+}
+
+.ladder__karte.ist-verdeckt::after {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--creme);
+  box-shadow: 0 0 0 4px var(--zinnober), 0 0 0 5.5px rgba(251, 246, 234, 0.6);
+}
+
+.ladder__step[data-state='active'] .ladder__karte {
+  translate: 0 -8px;
+}
+
+.ladder__step[data-state='active']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--zinnober);
+  animation: wippen 1s ease-in-out infinite;
+}
+
+.ladder__step[data-state='cleared'] .ladder__karte {
+  opacity: 0.86;
+}
+
+.ladder__step[data-state='failed'] .ladder__karte {
+  rotate: 11deg;
+  filter: saturate(0.55);
+}
+
+.ladder__haken {
+  position: absolute;
+  right: -8px;
+  bottom: -7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--plus);
+  color: var(--papier);
+  font-size: 14px;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--plus) 62%, #000);
+}
+
+.ladder__haken .z {
+  width: 1em;
+  height: 1em;
+}
+
+.ladder .ladder__stempel {
+  right: auto;
+  left: 50%;
+  top: 30px;
+  margin-left: -44px;
+  padding: 3px 8px 4px;
+  border-width: 3px;
+  font-size: 14px;
+  --sf: var(--minus);
+}
+
+.ladder__step-label {
+  color: var(--schrift-3);
+  white-space: nowrap;
+}
+
+.ladder__step[data-state='active'] .ladder__step-label {
+  color: var(--schrift);
+}
+
+.ladder__step[data-state='open'] .ladder__step-pot {
+  background: var(--gold);
+  color: var(--tinte);
+  box-shadow: 0 2.5px 0 var(--finale-gold-kante);
+}
+
+/* Sichern oder weiterzocken: zwei große Knöpfe. */
+.rl-decision__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.fin .lobby-btn.knopf.rl-decide {
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 16px 8px 15px;
+  font-size: 17px;
+  white-space: normal;
+  text-align: center;
+}
+
+.rl-stage-result {
+  font-weight: 700;
+}
+
+/* Grenze ziehen als Stufe. */
+.rl-grenze {
+  display: grid;
+  gap: 10px;
+}
+
+.rl-grenze__number {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.rl-grenze__number input {
+  width: 5.2em;
+  padding: 7px 10px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--papier-2);
+  color: inherit;
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 28px;
+  line-height: 1;
+  box-shadow: inset 0 0 0 2px var(--linie);
+}
+
+.rl-grenze .lobby-card-hint {
+  color: var(--schrift-3);
+}
+
+.rl-showdown__answer {
+  font-weight: 900;
+}
+
+/* Auflösung der Leiter. */
+.fin-aufloesung {
+  gap: 24px;
+}
+
+.fin-frage__karte {
+  min-width: 0;
+}
+
+.fin-aufloesung .frage__titel,
+.fin-aufloesung .fin-gross {
+  margin: 0;
+}
+
+.rl-result__courage {
+  position: relative;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.rl-result__courage .stein.lobby-avatar {
+  --g: 30px;
+  width: var(--g);
+  height: var(--g);
+}
+
+.rl-result__courage .stempel {
+  position: static;
+  padding: 3px 9px 4px;
+  border-width: 3px;
+  font-size: 15px;
+}
+
+.fin-stempel--gold {
+  --sf: color-mix(in oklab, var(--gold) 62%, #000);
+}
+
+[data-ausgabe='nacht'] .fin .stempel {
+  mix-blend-mode: normal;
+  background: transparent;
+}
+
+[data-ausgabe='nacht'] .fin-stempel--gold {
+  --sf: var(--gold);
+}
+
+.rl-history {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rl-history__item.auswertung__zeile {
+  grid-template-columns: minmax(0, 236px) minmax(0, 1fr) auto;
+}
+
+.rl-history__stage.auswertung__wer {
+  color: var(--schrift);
+  font-family: var(--druck);
+}
+
+.rl-history__stage .etikett {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rl-history__zeichen.fin-modus__k {
+  width: 22px;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--f) 64%, #000);
+}
+
+.rl-history__text {
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.fin-auswertung {
+  width: 100%;
+  max-width: 900px;
+}
+
+/* ==========================================================================
+   Das Große Duell
+   ========================================================================== */
+
+/* Arena: zwei große Steine links und rechts der Finalkarte. */
+.fin-arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 290px) minmax(0, 1fr);
+  gap: clamp(12px, 3.4cqw, 40px);
+  align-items: center;
+  width: 100%;
+  max-width: 880px;
+  padding-top: 10px;
+}
+
+.duel-result .fin-arena .kartenplatz {
+  margin-bottom: 0;
+}
+
+.duel-side {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: center;
+  transition: opacity 0.3s;
+}
+
+.duel-side__stein {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: translate 0.35s var(--feder);
+}
+
+.duel-side__stein .stein.lobby-avatar {
+  --g: clamp(72px, 14cqw, 128px);
+  width: var(--g);
+  height: var(--g);
+}
+
+.duel-side__player {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.duel-side__player strong {
+  overflow: hidden;
+  font-size: clamp(22px, 3.6cqw, 32px);
+  line-height: 1.05;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in oklab, var(--c) 78%, var(--schrift));
+}
+
+.duel-side__take {
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 13px 9px;
+  border-radius: 13px;
+  background: var(--papier);
+  color: var(--schrift);
+  font-weight: 800;
+  font-stretch: 96%;
+  font-size: 15px;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 0 var(--papier-kante), 0 12px 14px -10px rgb(var(--schatten) / 0.45);
+}
+
+.duel-side[data-side='a'] .duel-side__take { rotate: -2deg; }
+.duel-side[data-side='b'] .duel-side__take { rotate: 2deg; }
+
+/* Wer das Wort hat, steht vorn; der andere tritt zurück. */
+.duel-side[data-speaking] .duel-side__stein {
+  translate: 0 -8px;
+}
+
+.duel-side[data-speaking] .duel-side__stein::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--zinnober);
+  animation: wippen 1s ease-in-out infinite;
+}
+
+.duel-stage:is([data-duel-step='plea-1'], [data-duel-step='plea-2']) .duel-side:not([data-speaking]) {
+  opacity: 0.55;
+}
+
+.duel-side__status {
+  padding: 4px 9px 5px;
+  border-radius: 8px;
+  rotate: -3deg;
+  background: var(--sonne);
+  color: var(--tinte);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+.duel-vote__take,
+.duel-vote__player {
+  overflow-wrap: anywhere;
+}
+
+/* Ergebnis (Endscreen): Stempel für den Sieger, der Verlierer tritt zurück. */
+.duel-result {
+  display: grid;
+  gap: 30px;
+  justify-items: center;
+  width: 100%;
+}
+
+.duel-take__stempel.stempel {
+  right: -30px;
+  top: -8px;
+  font-size: 19px;
+  --sf: var(--plus);
+}
+
+.duel-take[data-outcome='loser'] .duel-side__stein,
+.duel-take[data-outcome='loser'] .duel-side__player,
+.duel-take[data-outcome='loser'] .duel-side__take {
+  opacity: 0.55;
+}
+
+.fin-live .duel-take[data-outcome='loser'] :is(.duel-side__stein, .duel-side__player, .duel-side__take) {
+  animation: fin-voll 0.5s ease calc(var(--ab, 0ms) + var(--fin-t, 0ms)) backwards;
+}
+
+.duel-take[data-outcome='winner'] .duel-side__stein {
+  scale: 1.08;
+}
+
+.fin-live .duel-take[data-outcome='winner'] .duel-side__stein {
+  animation: fin-voll 0.45s var(--feder) calc(var(--ab, 0ms) + var(--fin-t, 0ms)) backwards;
+}
+
+.duel-take__stand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.duel-take__votes {
+  color: var(--schrift-3);
+}
+
+.fin-ergebnis .tableau__zeile .hand {
+  font-size: 19px;
+}
+
+/* ==========================================================================
+   Endscreen: Siegerehrung auf dem Tisch
+   ========================================================================== */
+
+.lobby-finished-view.fin {
+  display: grid;
+  justify-items: center;
+}
+
+.fin-ende .finish-card,
+.fin-ende .finish-card.lobby-card {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 900px;
+  padding: 8px 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--schrift);
+  box-shadow: none;
+}
+
+.finish-card__head {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 100%;
+  text-align: center;
+}
+
+.finish-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--schrift-3);
+}
+
+.finish-card__meta .lobby-code-chip {
+  white-space: normal;
+}
+
+.finish-card__title {
+  max-width: 100%;
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(34px, 7.4cqw, 68px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.finish-card__champion .hand {
+  letter-spacing: 0;
+  font-size: 1.06em;
+  box-shadow: inset 0 -0.16em 0 var(--gold);
+}
+
+.final-ranking {
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  width: 100%;
+}
+
+/* Podest: Platz 2 links, Platz 1 in der Mitte, Platz 3 rechts. */
+.fin-podest {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 2.6cqw, 26px);
+  width: 100%;
+  max-width: 720px;
+  margin: 0;
+  padding: 44px 0 0;
+  list-style: none;
+}
+
+.fin-podest__platz {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.fin-podest__platz[data-stufe='1'] { order: 2; }
+.fin-podest__platz[data-stufe='2'] { order: 1; }
+.fin-podest__platz[data-stufe='3'] { order: 3; }
+
+.fin-podest__stein {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.fin-podest__stein .stein.lobby-avatar {
+  --g: clamp(56px, 11cqw, 88px);
+  width: var(--g);
+  height: var(--g);
+}
+
+.fin-podest__platz[data-rank='1'] .fin-podest__stein .stein.lobby-avatar {
+  --g: clamp(68px, 14cqw, 116px);
+}
+
+.fin-live .fin-podest__stein .stein {
+  animation: stein-faellt 0.7s var(--fall, ease-in) calc(var(--ab, 0ms) + var(--fin-t, 0ms)) both;
+}
+
+.fin-podest__name {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.fin-podest__name .final-ranking__label {
+  overflow: hidden;
+  font-size: clamp(20px, 3.6cqw, 28px);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in oklab, var(--c) 78%, var(--schrift));
+}
+
+.fin-ende .lobby-player-me-tag {
+  flex: none;
+  translate: 0 -0.2em;
+}
+
+.final-ranking__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+}
+
+.fin-live .fin-podest .final-ranking__reasons {
+  animation: landen 0.55s var(--feder) calc(var(--ab, 0ms) + 420ms + var(--fin-t, 0ms)) backwards;
+}
+
+.fin-podest__sockel {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  width: 100%;
+  min-height: 74px;
+  margin-top: 20px;
+  padding: 0 6px 12px;
+  border-radius: 16px 16px 9px 9px;
+  background: var(--papier);
+  color: var(--schrift);
+  box-shadow: 0 5px 0 var(--papier-kante), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.fin-podest__platz[data-rank='2'] .fin-podest__sockel { min-height: 104px; }
+
+.fin-podest__platz[data-rank='1'] .fin-podest__sockel {
+  min-height: 138px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 5px 0 var(--gegen-kante), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.fin-podest .medaille.medal {
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  font-size: 20px;
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--m) 62%, #000);
+}
+
+.fin-podest .final-ranking__rank {
+  margin-top: 8px;
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.fin-podest__punkte {
+  margin-top: 6px;
+  font-weight: 900;
+  font-stretch: 118%;
+  font-size: clamp(30px, 6.4cqw, 50px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-podest__sockel small {
+  opacity: 0.7;
+}
+
+/* Die weiteren Plätze: Zeilen wie im Punktestand. */
+.fin-ende .block-titel {
+  max-width: 560px;
+  margin-bottom: -12px;
+}
+
+.fin-plaetze {
+  display: grid;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 18px;
+  background: var(--papier);
+  color: var(--schrift);
+  box-shadow: 0 5px 0 var(--papier-kante), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.fin-plaetze .rang__zeile {
+  grid-template-areas: 'platz name rechts' 'platz bahn bahn' 'platz gruende gruende';
+}
+
+.fin-plaetze .rang__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fin-plaetze .rang__bahn .stein.lobby-avatar {
+  --g: 26px;
+  width: var(--g);
+  height: var(--g);
+}
+
+.fin-plaetze .final-ranking__reasons {
+  grid-area: gruende;
+  justify-content: flex-start;
+  padding-top: 5px;
+}
+
+.fin-plaetze .final-ranking__reasons:empty {
+  display: none;
+}
+
+.finish-card__actions.rundenfuss {
+  align-items: center;
+  width: 100%;
+  padding-top: 6px;
+}
+
+.finish-card__actions .lobby-guest-sync-hint {
+  flex-basis: 100%;
+}
+
+/* ==========================================================================
+   Schmal: alles untereinander (Maß ist die eigene Breite der Bühne)
+   ========================================================================== */
+
+@container fin (max-width: 600px) {
+  .buehne {
+    grid-template-columns: minmax(0, 360px);
+  }
+
+  .buehne__seite {
+    padding-top: 0;
+  }
+
+  .fin-unten {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+  }
+
+  .allin-result.fin-auszahlung {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fin-arena {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px 12px;
+  }
+
+  .fin-arena .kartenplatz {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    width: min(100%, 290px);
+  }
+
+  .duel-side__take {
+    font-size: 13.5px;
+  }
+
+  .duel-take__stempel.stempel {
+    right: -14px;
+    font-size: 15px;
+  }
+
+  .rl-history__item.auswertung__zeile {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .rl-history__text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .fin-podest {
+    gap: 7px;
+  }
+
+  .fin-podest__sockel small {
+    font-size: 9px;
+  }
+
+  .fin .lobby-btn.knopf--gross {
+    font-size: 17px;
+  }
+}
+
+@container fin (max-width: 380px) {
+  .rl-decision__choices {
+    grid-template-columns: 1fr;
+  }
+}

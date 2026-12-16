@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de" data-ausgabe="tag">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convori · Designsystem</title>
+<script>
+  try { var a = localStorage.getItem('impuls-mockup-ausgabe'); if (a === 'nacht' || a === 'tag') document.documentElement.dataset.ausgabe = a; } catch (e) {}
+</script>
+<style>
+/*__SCHRIFT__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div class="tisch" aria-hidden="true"></div>
+
+<header class="kopf">
+  <div class="kopf__links">
+    <span class="marke" id="marke" role="img" aria-label="Convori"></span>
+    <span class="etikett ds__kopfzeile">Designsystem</span>
+  </div>
+  <div class="kopf__rechts">
+    <button type="button" class="tonknopf" id="ton" aria-pressed="true" aria-label="Ton an oder aus" title="Ton"></button>
+    <button type="button" class="ausgabe" id="ausgabe" aria-label="Tag- oder Nacht-Ausgabe umschalten">
+      <span class="ausgabe__muenze" id="muenze"></span><span class="ausgabe__text" id="ausgabe-text">Tag</span>
+    </button>
+  </div>
+</header>
+
+<main class="ds" id="ds"></main>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

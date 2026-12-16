@@ -1,0 +1,146 @@
+/*
+ * Impuls – Layout-Gerüst (nur Struktur: Raster, Spalten, Abstände, Sticky,
+ * Breakpoints). Keine Farben, Schatten oder Schmuck – das gehört in
+ * css/components.css bzw. die Tokens in css/tokens.css.
+ *
+ * Layout-Stufen der Lobby-Shell:
+ *   groß   (>= 1200px): 3 Spalten  Regelwerk | Spiel | Ranking
+ *   mittel (760–1199px): 2 Spalten Spiel | Seitenleiste (Tabs Ranking/Regeln)
+ *   Handy  (< 760px):   1 Spalte  Spiel, darunter Seitenleiste (Tabs)
+ */
+
+/* ==== [F2a] Lobby-Shell ==== */
+
+/* Spielen nutzt die volle Breite; „Heute“ bleibt unverändert schmal. */
+body[data-active-tab='spielen'] .app-shell,
+body[data-active-tab='spielen'] .header-inner {
+  max-width: 1680px;
+}
+
+/* Die Solo-Vorschau behält ihre bisherige Spaltenbreite. */
+body[data-active-tab='spielen'] .play-container > .play-view:not(.lobby-shell) {
+  max-width: 852px;
+  margin-inline: auto;
+}
+
+.lobby-shell {
+  /* Sticky-Abstand unter dem Header; Höhe der Tab-Leiste der Seitenleiste */
+  --lobby-shell-sticky-top: 78px;
+  --lobby-shell-tabs-h: 2.75rem;
+  --lobby-shell-gap: 20px;
+  --lobby-shell-side-w: minmax(260px, 320px);
+  --lobby-shell-rules-w: 230px;
+  display: grid;
+  gap: var(--lobby-shell-gap);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'main'
+    'side';
+}
+
+.lobby-shell__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+/* Seitenleiste (Tabs + Ranking) und Regelwerk teilen sich in den Tab-Stufen
+   dieselbe Zelle; das Regelwerk sitzt dann unter der Tab-Leiste. */
+.lobby-shell__side,
+.lobby-shell__rules {
+  grid-area: side;
+  min-width: 0;
+}
+
+.lobby-shell__rules {
+  margin-top: calc(var(--lobby-shell-tabs-h) + 10px);
+}
+
+.lobby-shell__tabs {
+  display: flex;
+  height: var(--lobby-shell-tabs-h);
+  margin-bottom: 10px;
+}
+
+.lobby-shell__tab {
+  flex: 1;
+}
+
+.lobby-shell[data-sidebar-tab='ranking'] > .lobby-shell__rules,
+.lobby-shell[data-sidebar-tab='rules'] .lobby-shell__ranking {
+  display: none;
+}
+
+/* Toast und Dialog sind fixiert und belegen keine Rasterzelle. */
+.lobby-shell__overlay {
+  display: contents;
+}
+
+/* mittel: Spiel | Seitenleiste (Tabs Ranking/Regeln) */
+@media (min-width: 760px) {
+  .lobby-shell {
+    grid-template-columns: minmax(0, 1fr) var(--lobby-shell-side-w);
+    grid-template-areas: 'main side';
+  }
+
+  .lobby-shell__side,
+  .lobby-shell__rules {
+    position: sticky;
+    top: var(--lobby-shell-sticky-top);
+    max-height: calc(100vh - var(--lobby-shell-sticky-top) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .lobby-shell__rules {
+    top: calc(var(--lobby-shell-sticky-top) + var(--lobby-shell-tabs-h) + 10px);
+    max-height: calc(100vh - var(--lobby-shell-sticky-top) - var(--lobby-shell-tabs-h) - 26px);
+  }
+}
+
+/* groß: Regelwerk | Spiel | Ranking */
+@media (min-width: 1200px) {
+  .lobby-shell {
+    grid-template-columns:
+      var(--lobby-shell-rules-w)
+      minmax(0, 1fr)
+      var(--lobby-shell-side-w);
+    grid-template-areas: 'rules main side';
+  }
+
+  .lobby-shell[data-rules-collapsed='false'] {
+    --lobby-shell-rules-w: 320px;
+  }
+
+  .lobby-shell[data-sidebar-tab] > .lobby-shell__rules {
+    display: block;
+    grid-area: rules;
+    margin-top: 0;
+    top: var(--lobby-shell-sticky-top);
+    max-height: calc(100vh - var(--lobby-shell-sticky-top) - 16px);
+  }
+
+  .lobby-shell__tabs {
+    display: none;
+  }
+
+  .lobby-shell[data-sidebar-tab] .lobby-shell__ranking {
+    display: block;
+  }
+
+  /* Eingeklappt: nur Kopf (Modusname + ein Satz) und Knöpfe */
+  .lobby-shell[data-rules-collapsed='true'] .lobby-rules .rules-sheet__section {
+    display: none;
+  }
+}
+
+/* Ein-/Ausklappen gibt es nur in der großen Stufe; im Regeln-Tab ist alles offen. */
+.lobby-rules .lobby-rules__toggle {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .lobby-rules .lobby-rules__toggle {
+    display: inline-flex;
+  }
+}

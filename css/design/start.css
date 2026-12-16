@@ -1,0 +1,778 @@
+/* ==========================================================================
+   IMPULS · Paket „start“
+   Startseite „Spielen“ (Solo-Vorschau), Einstellungen,
+   Dialoge und Hinweise der App, Zeichen der mobilen Leiste.
+   Gebaut aus den Teilen in design/system/impuls.css; die Anordnung folgt dem
+   Mockup (design/quelle/szenen.css, Szene „Spielen“). Nur Systemvariablen.
+   Die Startseite nutzt die Szenen-Klassen des Mockups (css/design/szenen.css)
+   und das Kartenbild des Systems; hier stehen nur die Ergänzungen der App.
+   ========================================================================== */
+
+/* ---------- Abschnittstitel (Startseite, Heute, Warteraum) ---------- */
+.abschnitt-titel {
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- Startseite „Spielen“ ----------
+   Aufbau und Maße stehen unverändert in css/design/szenen.css (Szene 1 · Spielen:
+   .held, .faecher, .probe, .einsatz, .modus-kurz, .auslage, .filter samt Breiten).
+   Hier steht nur, was die App darüber hinaus braucht. */
+
+/* Die Seite ist so breit wie die Szene im Mockup (.szene: 1560 px, Rand --rand). */
+body[data-active-tab='spielen'] .play-container > .play-view.spielen-start {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+
+.spielen-start {
+  display: block;
+  padding: 0 max(0px, calc(var(--rand) - 24px)) 40px;
+}
+
+/* Stapel mit eigenen Karten: ein kleines Zählplättchen an der Ecke */
+.stapel__eigene {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-weight: 900;
+  font-size: 11.5px;
+  line-height: 1;
+  box-shadow: 0 2.5px 0 var(--gegen-kante);
+}
+
+/* Regeln unter der Kurzbeschreibung: der gestrichelte Kasten des Mockups, gefüllt mit der Anleitung */
+.modus-kurz__regeln.ist-da {
+  animation: landen 0.45s var(--feder) backwards;
+  --wurf: 0deg;
+}
+
+.modus-kurz__regeln .rules-sheet {
+  display: block;
+  columns: 2;
+  column-gap: 28px;
+}
+
+.modus-kurz__regeln .rules-sheet > :not(.regel) {
+  display: none;
+}
+
+.modus-kurz__regeln .regel,
+.modus-kurz__regeln .regel + .regel {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  break-inside: avoid;
+}
+
+.modus-kurz__regeln .regel:last-child {
+  margin-bottom: 0;
+}
+
+.modus-kurz__regeln .regel ul:not(.regel__punkte) {
+  display: grid;
+  gap: 5px;
+}
+
+.modus-kurz__regeln .regel li {
+  color: var(--schrift);
+}
+
+/* Karte der Auslage: lässt sich zur Seite wischen */
+.spielen-start .kartenplatz > .karte[data-play-card] {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.3s var(--feder), --teil 0.9s var(--feder);
+}
+
+.spielen-start .kartenplatz > .karte.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+/* Nach links gewischt wird auch nach links abgelegt. */
+.spielen-start .fliegt-raus[data-wurf='links'] {
+  animation-name: start-ablegen-links;
+}
+
+@keyframes start-ablegen-links {
+  to { translate: -135% 12%; rotate: -16deg; opacity: 0; scale: 0.9; }
+}
+
+/* Plädoyer-Uhr (Advocatus Diaboli): Uhr und Zeitrand des Systems, sichtbar sobald sie läuft */
+.spielen-start .uhr[hidden],
+.spielen-start .zeitrand[hidden] {
+  display: none;
+}
+
+.spielen-start .uhr:not(.eilt) {
+  animation: plopp 0.45s var(--feder) backwards;
+}
+
+.start-zusatz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.spielen-start .auslage__taten .knopf .z {
+  flex: none;
+}
+
+.start-eigene {
+  color: var(--schrift-3);
+}
+
+/* Gemerkte Top-3-Karte: ein Zettel zum Ausfüllen */
+.start-top3 {
+  width: min(100%, 300px);
+  gap: 10px;
+  animation: landen 0.5s var(--feder) backwards;
+  --wurf: -3deg;
+}
+
+.start-top3 > .etikett {
+  color: rgb(21 22 43 / 0.6);
+}
+
+.start-top3__liste {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-top3__liste li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.start-top3 .medaille {
+  width: 24px;
+  height: 24px;
+  font-size: 12.5px;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--m) 62%, #000);
+}
+
+.start-top3 input.zettel__text,
+.start-top3 textarea.zettel__text {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 2px 3px;
+  border: 0;
+  border-bottom: 2px dotted rgb(21 22 43 / 0.35);
+  border-radius: 0;
+  background: transparent;
+  color: var(--stift);
+  font-size: 18px;
+}
+
+.start-top3 textarea.zettel__text {
+  display: block;
+  resize: vertical;
+}
+
+.start-top3 .zettel__text::placeholder {
+  color: var(--stift);
+  opacity: 0.4;
+}
+
+.start-top3 .zettel__text:focus {
+  outline: none;
+  border-bottom-style: solid;
+  border-bottom-color: var(--kobalt);
+}
+
+.start-top3__mehr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: rgb(21 22 43 / 0.6);
+}
+
+.start-top3__mehr .z {
+  font-size: 11px;
+  transition: rotate 0.3s var(--feder);
+}
+
+.start-top3__mehr[aria-expanded='true'] .z {
+  rotate: 180deg;
+}
+
+/* Zählwerk am Anschlag */
+.spielen-start .zaehlwerk button[disabled] {
+  opacity: 0.3;
+  cursor: not-allowed;
+  background: none;
+}
+
+/* Leerer Stapel und fertige Runde: ein Stanzteil in der Mitte der Auslage */
+.spielen-start .auslage--leer {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.spielen-start .play-empty-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 520px;
+  padding: 28px 26px 24px;
+  border-radius: 22px;
+  background: var(--papier);
+  color: var(--schrift);
+  text-align: center;
+  box-shadow: 0 5px 0 var(--papier-kante), 0 18px 22px -12px rgb(var(--schatten) / 0.42);
+  animation: landen 0.62s var(--feder) backwards;
+}
+
+.spielen-start .play-empty-card .play-card-format-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  color: var(--schrift-2);
+}
+
+.spielen-start .play-empty-zeichen {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 21px;
+  rotate: -5deg;
+  background: var(--f);
+  color: var(--auf);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--f) 64%, #000);
+}
+
+.spielen-start .play-empty-title {
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: 23px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.spielen-start .play-empty-desc {
+  max-width: 32em;
+  color: var(--schrift-2);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.spielen-start .play-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.spielen-start .play-empty-actions .zaehlwerk {
+  background: var(--papier-2);
+}
+
+/* ---------- Hinweise (Toasts) ---------- */
+.play-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 74px;
+  translate: -50% 0;
+  z-index: 140;
+  max-width: calc(100vw - 30px);
+  padding: 11px 16px;
+  border-radius: 13px;
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  font-family: var(--druck);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--gegen-kante), 0 16px 22px -10px rgb(var(--schatten) / 0.5);
+  animation: landen 0.4s var(--feder) backwards;
+  pointer-events: none;
+}
+
+/* ---------- Dialoge ----------
+   Ein Dialog ist ein Blatt Karton, das auf den Tisch fällt; dahinter wird der Raum dunkler. */
+.play-modal-backdrop,
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgb(var(--schatten) / 0.42);
+}
+
+.play-modal,
+.settings-dialog {
+  position: relative;
+  width: min(100%, 520px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 22px 22px 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--papier);
+  color: var(--schrift);
+  text-align: left;
+  box-shadow: 0 6px 0 var(--papier-kante), 0 30px 40px -18px rgb(var(--schatten) / 0.6);
+}
+
+.play-modal {
+  --wurf: -1.5deg;
+  animation: landen 0.5s var(--feder) backwards;
+}
+
+.play-modal-header,
+.settings-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.play-modal-header > div,
+.settings-dialog-header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.play-modal-eyebrow,
+.settings-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--schrift-3);
+}
+
+.play-modal--rules .play-modal-eyebrow {
+  flex: 1;
+  margin: 0;
+}
+
+.play-modal-title,
+.settings-title {
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: 23px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.play-modal-close,
+.settings-close-btn {
+  flex: none;
+  margin-left: auto;
+}
+
+.play-modal-zeichen,
+.settings-zeichen {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  font-size: 23px;
+  rotate: -5deg;
+  background: var(--f);
+  color: var(--auf);
+  box-shadow: 0 3.5px 0 color-mix(in oklab, var(--f) 64%, #000);
+}
+
+.settings-zeichen {
+  background: var(--gegen);
+  color: var(--gegen-auf);
+  box-shadow: 0 3.5px 0 var(--gegen-kante);
+}
+
+.play-modal--rules {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.play-rules-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Formular im Dialog */
+.play-create-form {
+  display: grid;
+  gap: 15px;
+}
+
+.play-form-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.play-form-label {
+  font-weight: 800;
+  font-stretch: 116%;
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--schrift-2);
+}
+
+.play-form-sublabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--schrift-3);
+}
+
+/* Felder sind Mulden im Karton. Was ein Mensch tippt, steht in der Handschrift. */
+.play-modal input[type='text'],
+.play-modal input[type='number'],
+.play-modal textarea,
+.play-modal select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tisch);
+  color: var(--schrift);
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.15);
+  font-family: var(--druck);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.play-modal input[type='text'],
+.play-modal textarea {
+  font-family: var(--hand);
+  font-size: 17px;
+  font-variation-settings: 'BNCE' 12, 'INFM' 30;
+  color: var(--stift);
+}
+
+[data-ausgabe='nacht'] .play-modal input[type='text'],
+[data-ausgabe='nacht'] .play-modal textarea {
+  color: var(--schrift);
+}
+
+.play-modal textarea {
+  resize: vertical;
+}
+
+.play-modal input::placeholder,
+.play-modal textarea::placeholder {
+  color: var(--schrift-3);
+  opacity: 0.85;
+}
+
+.play-modal input:focus,
+.play-modal textarea:focus,
+.play-modal select:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2.5px var(--kobalt);
+}
+
+[data-ausgabe='nacht'] .play-modal input:focus,
+[data-ausgabe='nacht'] .play-modal textarea:focus,
+[data-ausgabe='nacht'] .play-modal select:focus {
+  box-shadow: inset 0 0 0 2.5px var(--sonne);
+}
+
+.play-modal .play-scale-form-section {
+  display: grid;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 1.5px dashed var(--linie);
+  border-radius: 14px;
+  background: none;
+}
+
+.play-modal .play-scale-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.play-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Knöpfe in Dialogen, die (noch) ohne Systemklasse kommen, sehen trotzdem aus wie .knopf */
+.play-modal .play-btn-primary:not(.knopf),
+.play-modal .play-btn-secondary:not(.knopf) {
+  --kf: var(--papier-2);
+  --kk: var(--papier-kante);
+  --ka: var(--schrift);
+  --kh: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  padding: 0.8em 1.25em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--kf);
+  color: var(--ka);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: 15.5px;
+  line-height: 1.1;
+  box-shadow: 0 var(--kh) 0 var(--kk), 0 calc(var(--kh) + 9px) 14px -7px rgb(var(--schatten) / 0.38);
+  transition: translate 0.14s var(--feder), box-shadow 0.14s;
+}
+
+.play-modal .play-btn-primary:not(.knopf) {
+  --kf: var(--zinnober);
+  --kk: color-mix(in oklab, var(--zinnober) 64%, #000);
+  --ka: var(--tinte);
+}
+
+.play-modal .play-btn-primary:not(.knopf):active,
+.play-modal .play-btn-secondary:not(.knopf):active {
+  translate: 0 calc(var(--kh) - 1px);
+  transition-duration: 0.04s;
+  box-shadow: 0 1px 0 var(--kk), 0 3px 5px -3px rgb(var(--schatten) / 0.35);
+}
+
+/* Im Dialog liegt der Sekundärknopf auf Karton: eine Spur dunkler, damit er sich abhebt. */
+.play-modal .play-btn-secondary.knopf {
+  --kf: var(--papier-2);
+}
+
+/* Lobby erstellen / beitreten: Name, Spielstein, Code */
+/* Farbwahl wie .farbwahl im Mockup: Steine im Raster, der gewählte hebt sich und trägt einen Ring. */
+.lobby-entry-modal .lobby-color-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 11px 6px;
+  justify-items: center;
+  padding: 8px 0 6px;
+}
+
+.lobby-entry-modal .lobby-color-swatch.stein {
+  --g: 36px;
+  border: 0;
+  padding: 0;
+  transition: translate 0.2s var(--feder);
+}
+
+.lobby-entry-modal .lobby-color-swatch.stein:hover {
+  translate: 0 -3px;
+}
+
+.lobby-entry-modal .lobby-color-swatch.stein[aria-pressed='true'] {
+  translate: 0 -5px;
+  outline: 3px solid var(--schrift);
+  outline-offset: 3px;
+}
+
+.lobby-code-beitritt {
+  justify-self: start;
+  max-width: 100%;
+  padding: 7px 10px;
+}
+
+.lobby-form-error {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--minus) 14%, var(--papier));
+  color: var(--minus);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* ---------- Einstellungen ---------- */
+.settings-dialog {
+  width: min(100%, 560px);
+  padding: 22px 24px 24px;
+}
+
+.settings-body {
+  display: grid;
+  gap: 22px;
+}
+
+.settings-group {
+  display: grid;
+}
+
+.settings-group-title {
+  margin-bottom: 6px;
+  color: var(--schrift-3);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+}
+
+.settings-row + .settings-row {
+  border-top: 1.5px dashed var(--linie);
+}
+
+.settings-row--stacked {
+  flex-wrap: wrap;
+}
+
+.settings-row-info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.settings-row-label {
+  display: block;
+  font-weight: 800;
+  font-stretch: 104%;
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+
+.settings-row-desc {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--schrift-2);
+}
+
+.settings-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.settings-seg-btn .z {
+  font-size: 15px;
+}
+
+/* Schalter: ein Spielstein, der in seiner Mulde hin- und herrutscht */
+.settings-switch {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 34px;
+  border-radius: 99px;
+  background: var(--tisch-tief);
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.16);
+  transition: background 0.2s;
+}
+
+.settings-switch-thumb {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--papier);
+  box-shadow: 0 3px 0 var(--papier-kante), 0 6px 7px -3px rgb(var(--schatten) / 0.45);
+  transition: translate 0.32s var(--feder), background 0.2s;
+}
+
+.settings-switch[aria-checked='true'] {
+  background: var(--gruen);
+}
+
+.settings-switch[aria-checked='true'] .settings-switch-thumb {
+  translate: 24px 0;
+  background: var(--creme);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--gruen) 55%, #000), 0 6px 7px -3px rgb(var(--schatten) / 0.45);
+}
+
+/* ---------- Mobile Leiste: Systemzeichen ---------- */
+.mobile-nav-item .z {
+  font-size: 21px;
+}
+
+/* ---------- Startseite: schmale Breiten (die Maße der Szene stehen in szenen.css) ---------- */
+@media (max-width: 899px) {
+  .spielen-start .auslage__taten {
+    text-align: center;
+  }
+
+  .start-zusatz {
+    justify-content: center;
+  }
+
+  .modus-kurz__regeln .rules-sheet {
+    columns: 1;
+  }
+}
+
+/* ---------- Handy (< 760 px) ---------- */
+@media (max-width: 759px) {
+  .play-modal-backdrop,
+  .settings-backdrop {
+    align-items: end;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .play-modal,
+  .settings-dialog {
+    max-height: calc(100vh - 24px);
+    padding: 20px 18px 18px;
+  }
+
+  .settings-row {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 759px) {
+  .play-toast {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 520px) {
+  .stapel__eigene {
+    top: -7px;
+    right: -7px;
+    min-width: 20px;
+    height: 18px;
+    font-size: 10px;
+  }
+}

@@ -1,0 +1,224 @@
+/*
+ * Impuls – zentrale Farb-Tokens (Werte aus dem Designsystem).
+ *
+ * EINZIGE Stelle für: Modusfarben (10 Modi + Finales), Spielerfarben (≥10),
+ * semantische Zustandsfarben (Plus/Minus, aktive Runde, Platz 1, Medaillen,
+ * Gewinner/Verlierer). Die Design-Session ersetzt hier die Werte; alles andere
+ * CSS bezieht sich nur über var(--…) darauf.
+ *
+ * Zuordnung im Markup:
+ *   [data-mode="<formatId>"]        -> setzt --mode-color
+ *   [data-player-color="<colorId>"] -> setzt --player-color
+ */
+
+/* ==== [F3] Tokens ==== */
+/*
+ * Alle Werte zeigen auf das Designsystem (design/system/impuls.css). Tag/Nacht
+ * regelt dort data-ausgabe (aus data-theme abgeleitet, siehe index.html) –
+ * deshalb gibt es hier keinen eigenen Dunkel-Block mehr.
+ *
+ * Brücke zum System:
+ *   [data-mode=…]         -> --mode-color, --f, --auf, --fk  (wie [data-farbe=…])
+ *   [data-player-color=…] -> --player-color, --c, --auf, --rn (wie [data-c=…])
+ * Damit lassen sich Systemteile (.karte, .stein, .stapel, .knopf …) direkt an
+ * vorhandene Elemente hängen.
+ */
+
+:root {
+  /* Modusfarben = die zehn Druckfarben (Zuordnung: MODUS in design/quelle/teile.js) */
+  --mode-entweder-oder: var(--zinnober);
+  --mode-nischen-top-3: var(--sonne);
+  --mode-bida: var(--rosa);
+  --mode-grenze-ziehen: var(--kobalt);
+  --mode-advocatus-diaboli: var(--violett);
+  --mode-overrated-underrated: var(--gruen);
+  --mode-doppelgaenger: var(--himmel);
+  --mode-match-me: var(--limette);
+  --mode-beste-antwort: var(--orange);
+  --mode-skalen-ranking: var(--petrol);
+  /* Team-Modus (3. Grundmodus): */
+  --mode-bieten-liefern: var(--zinnober);
+  --mode-funkkontakt: var(--kobalt);
+  --mode-chip-ranking: var(--sonne);
+  /* Finales: keine Druckfarbe, sondern die Gegenfarbe (Tinte bei Tag, Creme bei Nacht), Gold als Akzent */
+  --mode-finale-all-in: var(--gegen);
+  --mode-finale-risk-ladder: var(--gegen);
+  --mode-finale-grand-duel: var(--gegen);
+  --finale-akzent: var(--gold);
+  /* Zweitfarben für zweigeteilte Muster (Option B, Gegenlager, Glut) */
+  --mode-entweder-oder-alt: var(--gegen);
+  --mode-overrated-underrated-alt: var(--gegen);
+  --mode-advocatus-diaboli-alt: var(--orange);
+
+  /* Spielerfarben (ids wie in App.LobbySync.AVATAR_COLORS) -> Druckfarben */
+  --player-color-coral: var(--zinnober);
+  --player-color-amber: var(--sonne);
+  --player-color-rose: var(--rosa);
+  --player-color-indigo: var(--kobalt);
+  --player-color-violet: var(--violett);
+  --player-color-emerald: var(--gruen);
+  --player-color-sky: var(--himmel);
+  --player-color-lime: var(--limette);
+  --player-color-petrol: var(--petrol);
+  --player-color-teal: var(--orange);
+  --player-color-plum: var(--pflaume);
+  --player-color-slate: var(--schiefer);
+  --player-color-ink: var(--tinte); /* Schrift auf Spielerfarbe; je Farbe unten genauer */
+
+  /* Semantische Zustandsfarben */
+  --score-plus: var(--plus);
+  --score-minus: var(--minus);
+  --round-active: var(--kobalt);
+  --rank-first: var(--gold);
+  --medal-gold: var(--gold);
+  --medal-silver: var(--silber);
+  --medal-bronze: var(--bronze);
+  --outcome-winner: var(--plus);
+  --outcome-loser: var(--minus);
+  --outcome-tie: var(--schrift-3);
+  --qr-dark: var(--tinte);
+  --qr-light: var(--creme); /* QR bleibt dunkel auf hell, damit er scannbar ist */
+}
+
+/* Nachts ist Kobalt auf dunklem Karton zu leise: Fokus wird dort Sonne (wie :focus-visible im System). */
+[data-ausgabe='nacht'] {
+  --round-active: var(--sonne);
+}
+
+/* Abgeleitete Varianten (folgen automatisch den Werten oben) */
+:root {
+  --score-plus-soft: color-mix(in srgb, var(--score-plus) 14%, transparent);
+  --score-minus-soft: color-mix(in srgb, var(--score-minus) 14%, transparent);
+  --round-active-soft: color-mix(in srgb, var(--round-active) 14%, transparent);
+  --rank-first-soft: color-mix(in srgb, var(--rank-first) 16%, transparent);
+  --outcome-winner-soft: color-mix(in srgb, var(--outcome-winner) 14%, transparent);
+  --outcome-loser-soft: color-mix(in srgb, var(--outcome-loser) 14%, transparent);
+  --outcome-tie-soft: color-mix(in srgb, var(--outcome-tie) 16%, transparent);
+
+  /* Standardwerte, falls kein data-mode / data-player-color gesetzt ist */
+  --mode-color: var(--mode-entweder-oder);
+  --player-color: var(--player-color-petrol);
+}
+
+/* Modus -> --mode-color und Kartenfarbe des Systems (--f, --auf; Kante --fk wie bei .karte) */
+[data-mode='entweder_oder'] { --mode-color: var(--mode-entweder-oder); --f: var(--zinnober); --auf: var(--tinte); }
+[data-mode='nischen_top_3'] { --mode-color: var(--mode-nischen-top-3); --f: var(--sonne); --auf: var(--tinte); }
+[data-mode='bida'] { --mode-color: var(--mode-bida); --f: var(--rosa); --auf: var(--tinte); }
+[data-mode='grenze_ziehen'] { --mode-color: var(--mode-grenze-ziehen); --f: var(--kobalt); --auf: var(--creme); }
+[data-mode='advocatus_diaboli'] { --mode-color: var(--mode-advocatus-diaboli); --f: var(--violett); --auf: var(--creme); }
+[data-mode='overrated_underrated'] { --mode-color: var(--mode-overrated-underrated); --f: var(--gruen); --auf: var(--tinte); }
+[data-mode='doppelgaenger'] { --mode-color: var(--mode-doppelgaenger); --f: var(--himmel); --auf: var(--tinte); }
+[data-mode='match_me'] { --mode-color: var(--mode-match-me); --f: var(--limette); --auf: var(--tinte); }
+[data-mode='beste_antwort'] { --mode-color: var(--mode-beste-antwort); --f: var(--orange); --auf: var(--tinte); }
+[data-mode='skalen_ranking'] { --mode-color: var(--mode-skalen-ranking); --f: var(--petrol); --auf: var(--tinte); }
+[data-mode='bieten_liefern'] { --mode-color: var(--mode-bieten-liefern); --f: var(--zinnober); --auf: var(--tinte); }
+[data-mode='funkkontakt'] { --mode-color: var(--mode-funkkontakt); --f: var(--kobalt); --auf: var(--creme); }
+[data-mode='chip_ranking'] { --mode-color: var(--mode-chip-ranking); --f: var(--sonne); --auf: var(--tinte); }
+[data-mode='duo_wer_eher'] { --mode-color: var(--zinnober); --f: var(--zinnober); --auf: var(--tinte); }
+[data-mode='duo_partner_quiz'] { --mode-color: var(--kobalt); --f: var(--kobalt); --auf: var(--creme); }
+[data-mode='duo_gedankenlesen'] { --mode-color: var(--violett); --f: var(--violett); --auf: var(--creme); }
+[data-mode='duo_arbeitsteilung'] { --mode-color: var(--gruen); --f: var(--gruen); --auf: var(--tinte); }
+[data-mode='finale_all_in'] { --mode-color: var(--mode-finale-all-in); }
+[data-mode='finale_risk_ladder'] { --mode-color: var(--mode-finale-risk-ladder); }
+[data-mode='finale_grand_duel'] { --mode-color: var(--mode-finale-grand-duel); }
+[data-mode] { --fk: color-mix(in oklab, var(--f) 68%, #000); }
+/* Finales: wie [data-farbe='finale'] im System */
+[data-mode^='finale_'] { --f: var(--gegen); --auf: var(--gegen-auf); --fk: var(--gegen-kante); --akzent: var(--gold); }
+
+/* Spielerfarbe -> --player-color und Spielstein des Systems (--c, --auf, --rn wie [data-c=…]) */
+[data-player-color='coral'] { --player-color: var(--player-color-coral); --c: var(--zinnober); --auf: var(--tinte); --rn: 6; }
+[data-player-color='amber'] { --player-color: var(--player-color-amber); --c: var(--sonne); --auf: var(--tinte); --rn: 8; }
+[data-player-color='rose'] { --player-color: var(--player-color-rose); --c: var(--rosa); --auf: var(--tinte); --rn: 5; }
+[data-player-color='indigo'] { --player-color: var(--player-color-indigo); --c: var(--kobalt); --auf: var(--creme); --rn: 4; }
+[data-player-color='violet'] { --player-color: var(--player-color-violet); --c: var(--violett); --auf: var(--creme); --rn: 10; }
+[data-player-color='emerald'] { --player-color: var(--player-color-emerald); --c: var(--gruen); --auf: var(--tinte); --rn: 3; }
+[data-player-color='sky'] { --player-color: var(--player-color-sky); --c: var(--himmel); --auf: var(--tinte); --rn: 12; }
+[data-player-color='lime'] { --player-color: var(--player-color-lime); --c: var(--limette); --auf: var(--tinte); --rn: 7; }
+[data-player-color='petrol'] { --player-color: var(--player-color-petrol); --c: var(--petrol); --auf: var(--tinte); --rn: 2; }
+[data-player-color='teal'] { --player-color: var(--player-color-teal); --c: var(--orange); --auf: var(--tinte); --rn: 9; }
+[data-player-color='plum'] { --player-color: var(--player-color-plum); --c: var(--pflaume); --auf: var(--creme); --rn: 11; }
+[data-player-color='slate'] { --player-color: var(--player-color-slate); --c: var(--schiefer); --auf: var(--creme); --rn: 16; }
+[data-player-color] { --player-color-ink: var(--auf); }
+
+/* Modusspezifische Tokens der Modus-Phase: je Gruppe unter ihrem Marker ergänzen
+   (nur Ableitungen bestehender Tokens oder neue Werte für hell UND dunkel). */
+
+/* ==== [G1] Entweder-oder, Bin ich das Arschloch, Patt-Twist ==== */
+/* (Ende G1) */
+
+/* ==== [G2] Nischen-Top-3, Wo ziehst du die Grenze? ==== */
+/* Grenze: Kreis ● = eigene Antwort (Modusfarbe), Raute ◆ / Ø = Gruppendurchschnitt */
+:root {
+  --grenze-limit: var(--mode-grenze-ziehen);
+  --grenze-average: var(--orange);
+  --grenze-limit-soft: color-mix(in srgb, var(--grenze-limit) 14%, transparent);
+  --grenze-average-soft: color-mix(in srgb, var(--grenze-average) 16%, transparent);
+}
+/* (Ende G2) */
+
+/* ==== [G3] Advocatus Diaboli, Overrated/Underrated ==== */
+/* OU: Lagerfarben (Fläche + lesbare Schrift) und Rollen im Zwischenstand;
+   AD: Bewertungsstufen 0–3 (Bewertungsknöpfe, Einzelbewertungen).
+   Schriftvarianten werden mit --schrift gemischt und bleiben so bei Tag und Nacht lesbar. */
+:root {
+  --ou-camp-underrated: var(--plus);
+  --ou-camp-underrated-text: var(--plus);
+  --ou-camp-properly: var(--sonne);
+  --ou-camp-properly-text: color-mix(in oklab, var(--sonne) 45%, var(--schrift));
+  --ou-camp-overrated: var(--minus);
+  --ou-camp-overrated-text: var(--minus);
+  --ou-role-majority: var(--plus);
+  --ou-role-rebel: color-mix(in oklab, var(--orange) 60%, var(--schrift));
+  --ou-role-tied: color-mix(in oklab, var(--kobalt) 60%, var(--schrift));
+  --ou-role-swing: color-mix(in oklab, var(--violett) 60%, var(--schrift));
+  --ad-rating-0: var(--minus);
+  --ad-rating-0-text: var(--minus);
+  --ad-rating-1: var(--orange);
+  --ad-rating-1-text: color-mix(in oklab, var(--orange) 60%, var(--schrift));
+  --ad-rating-2: var(--kobalt);
+  --ad-rating-2-text: color-mix(in oklab, var(--kobalt) 60%, var(--schrift));
+  --ad-rating-3: var(--plus);
+  --ad-rating-3-text: var(--plus);
+  --on-accent: var(--tinte); /* Schrift auf gefüllten Farbflächen */
+}
+
+/* Lager-Zuordnung (Klasse is-<camp> bzw. data-camp) -> --ou-camp / --ou-camp-text */
+.lobby-ou-stage .is-underrated,
+.lobby-ou-reveal-stage .is-underrated,
+[data-camp='underrated'] {
+  --ou-camp: var(--ou-camp-underrated);
+  --ou-camp-text: var(--ou-camp-underrated-text);
+}
+.lobby-ou-stage .is-properly,
+.lobby-ou-reveal-stage .is-properly,
+[data-camp='properly'] {
+  --ou-camp: var(--ou-camp-properly);
+  --ou-camp-text: var(--ou-camp-properly-text);
+}
+.lobby-ou-stage .is-overrated,
+.lobby-ou-reveal-stage .is-overrated,
+[data-camp='overrated'] {
+  --ou-camp: var(--ou-camp-overrated);
+  --ou-camp-text: var(--ou-camp-overrated-text);
+}
+/* AD: Bewertungsstufe (Klasse is-score-<n>) -> --ad-rating / --ad-rating-text */
+.lobby-ad-stage .is-score-0 { --ad-rating: var(--ad-rating-0); --ad-rating-text: var(--ad-rating-0-text); }
+.lobby-ad-stage .is-score-1 { --ad-rating: var(--ad-rating-1); --ad-rating-text: var(--ad-rating-1-text); }
+.lobby-ad-stage .is-score-2 { --ad-rating: var(--ad-rating-2); --ad-rating-text: var(--ad-rating-2-text); }
+.lobby-ad-stage .is-score-3 { --ad-rating: var(--ad-rating-3); --ad-rating-text: var(--ad-rating-3-text); }
+/* Jury: Ja = Underrated-Grün, Nein = Overrated-Rot */
+.lobby-ou-verdict-btn.is-yes {
+  --ou-camp: var(--ou-camp-underrated);
+  --ou-camp-text: var(--ou-camp-underrated-text);
+}
+.lobby-ou-verdict-btn.is-no {
+  --ou-camp: var(--ou-camp-overrated);
+  --ou-camp-text: var(--ou-camp-overrated-text);
+}
+/* (Ende G3) */
+
+/* ==== [G4] Doppelgänger, Match Me If You Can, Beste Antwort ==== */
+/* (Ende G4) */
+
+/* ==== [G5] Skalen-Ranking, Finales ==== */
+/* (Ende G5) */

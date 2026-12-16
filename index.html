@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light" data-ausgabe="tag">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Convori – Heute</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('konversations_app_theme_v1');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          var savedSettings = localStorage.getItem('konversations_app_settings_v1');
+          if (savedSettings) {
+            var parsedSettings = JSON.parse(savedSettings);
+            if (parsedSettings && parsedSettings.animationsEnabled === false) {
+              document.documentElement.setAttribute('data-animations', 'off');
+            }
+          }
+        } catch (_e) {}
+        // Ausgabe des Designsystems folgt dem Theme: light → tag, dark → nacht.
+        // Gesetzt vor dem ersten Malen und bei jedem Umschalten (app.js ändert nur data-theme).
+        try {
+          var html = document.documentElement;
+          var syncAusgabe = function () {
+            var ausgabe = html.getAttribute('data-theme') === 'dark' ? 'nacht' : 'tag';
+            if (html.getAttribute('data-ausgabe') !== ausgabe) html.setAttribute('data-ausgabe', ausgabe);
+          };
+          syncAusgabe();
+          new MutationObserver(syncAusgabe).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+        } catch (_e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="design/system/impuls.css?v=3" />
+    <link rel="stylesheet" href="css/tokens.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=23" />
+    <link rel="stylesheet" href="css/layout.css?v=2" />
+    <link rel="stylesheet" href="css/components.css?v=4" />
+    <link rel="stylesheet" href="css/design/szenen.css?v=1" />
+    <link rel="stylesheet" href="css/design/rahmen.css?v=6" />
+    <link rel="stylesheet" href="css/design/start.css?v=5" />
+    <link rel="stylesheet" href="css/design/heute.css?v=3" />
+    <link rel="stylesheet" href="css/design/lobby.css?v=8" />
+    <link rel="stylesheet" href="css/design/warteraum.css?v=4" />
+    <link rel="stylesheet" href="css/design/modi-1.css?v=4" />
+    <link rel="stylesheet" href="css/design/modi-2.css?v=4" />
+    <link rel="stylesheet" href="css/design/modi-3.css?v=4" />
+    <link rel="stylesheet" href="css/design/finale.css?v=3" />
+    <link rel="stylesheet" href="css/design/team.css?v=1" />
+    <link rel="stylesheet" href="css/design/coop.css?v=1" />
+    <script defer src="design/system/impuls.js?v=2"></script>
+    <script defer src="src/design-bewegung.js?v=1"></script>
+    <script defer src="src/design-rahmen.js?v=3"></script>
+    <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script defer src="src/questions-catalog.js?v=3"></script>
+    <script defer src="src/data.js?v=4"></script>
+    <script defer src="src/play-data.js?v=14"></script>
+    <script defer src="src/catalog-overrides.js?v=6"></script>
+    <script defer src="src/logic.js?v=4"></script>
+    <script defer src="src/storage.js?v=4"></script>
+    <script defer src="src/play-logic.js?v=18"></script>
+    <script defer src="src/scoring.js?v=2"></script>
+    <script defer src="src/rules.js?v=4"></script>
+    <script defer src="src/play-storage.js?v=8"></script>
+    <script defer src="src/qr-code.js?v=2"></script>
+    <script defer src="src/lobby-sync.js?v=13"></script>
+    <script defer src="src/team-data.js?v=1"></script>
+    <script defer src="src/team-logic.js?v=1"></script>
+    <script defer src="src/team-ui.js?v=1"></script>
+    <script defer src="src/coop-data.js?v=1"></script>
+    <script defer src="src/coop-logic.js?v=1"></script>
+    <script defer src="src/coop-ui.js?v=1"></script>
+    <script defer src="src/ambient-audio.js?v=1"></script>
+    <script defer src="src/lobby-ui.js?v=38"></script>
+    <script defer src="src/play-ui.js?v=15"></script>
+    <script defer src="src/app.js?v=13"></script>
+  </head>
+  <body>
+    <div class="tisch" aria-hidden="true"></div>
+
+    <header class="app-header">
+      <div class="header-inner kopf">
+        <div class="header-left kopf__links">
+          <span class="brand-script-nav marke" role="img" aria-label="Convori"><b style="--n:6">c</b><b style="--n:5">o</b><b style="--n:4">n</b><b style="--n:3">v</b><b style="--n:2">o</b><b style="--n:1">r</b><b class="marke__i" style="--n:0">ı<i class="marke__ball"></i></b></span>
+
+          <nav class="desktop-tabs reiter" aria-label="Hauptnavigation">
+            <button
+              type="button"
+              class="nav-tab reiter__tab is-active"
+              data-nav-tab="heute"
+              aria-current="page"
+            >
+              Heute
+            </button>
+            <button
+              type="button"
+              class="nav-tab reiter__tab"
+              data-nav-tab="spielen"
+            >
+              Spielen
+            </button>
+            <span class="nav-tab reiter__tab is-placeholder ist-bald" aria-disabled="true">
+              Sammlung<small>bald</small>
+            </span>
+            <span class="reiter__schloss"></span>
+          </nav>
+        </div>
+
+        <div class="kopf__lobby" id="kopf-lobby" aria-live="off"></div>
+
+        <div class="header-right kopf__rechts">
+          <button
+            type="button"
+            id="kopf-zurueck"
+            class="knopf knopf--klein knopf--leise kopf__nur-spiel"
+            hidden
+          ></button>
+          <button
+            type="button"
+            id="ton-toggle"
+            class="tonknopf"
+            aria-pressed="true"
+            aria-label="Ton an oder aus"
+            title="Ton aus"
+          ></button>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle-btn ausgabe"
+            aria-label="Farbschema umschalten"
+            title="Tag / Nacht umschalten"
+          ></button>
+          <button
+            type="button"
+            id="settings-toggle"
+            class="settings-toggle-btn kopf__knopf"
+            aria-label="Einstellungen öffnen"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            title="Einstellungen"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <main id="app" class="today-container" aria-live="polite"></main>
+    </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile Hauptnavigation">
+      <button
+        type="button"
+        class="mobile-nav-item is-active"
+        data-nav-tab="heute"
+        aria-current="page"
+      >
+        <svg class="z" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.6"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M5.1 18.9l1.5-1.5M17.4 6.6l1.5-1.5"/></g></svg>
+        <span>Heute</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-nav-item"
+        data-nav-tab="spielen"
+      >
+        <svg class="z" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7.8 2.8h8.4a2.8 2.8 0 0 1 2.8 2.8v12.8a2.8 2.8 0 0 1-2.8 2.8H7.8A2.8 2.8 0 0 1 5 18.4V5.6a2.8 2.8 0 0 1 2.8-2.8zM10.4 7.6a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6z"/></svg>
+        <span>Spielen</span>
+      </button>
+      <span class="mobile-nav-item is-placeholder" aria-disabled="true">
+        <svg class="z" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="5" width="11" height="15.2" rx="2.4" transform="rotate(-11 9.1 12.6)" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="9.8" y="3.4" width="11" height="15.2" rx="2.4"/></svg>
+        <span>Sammlung</span>
+      </span>
+    </nav>
+
+    <div id="settings-modal-root"></div>
+  </body>
+</html>

@@ -1,0 +1,1503 @@
+/* ==========================================================================
+   IMPULS · Paket „modi-3“
+   Der Doppelgänger, Match Me If You Can, Beste Antwort, Skalen-Ranking –
+   Eingabe, Abstimmung und Auflösung. Gebaut aus den Systemteilen
+   (Karte, Tableau, Zettel, Stempel, Steine, Chips, Knöpfe).
+
+   Gerüst (aus src/lobby-ui.js):
+     .m3                    Bühne eines Modus (lobby-dg|mm|ba|sr-stage)
+     .m3-runde              Eingabe: .buehne mit Karte, Tableau „Dein Zug“ und Sitzreihe
+     .m3-aufloesung         Abstimmung und Auflösung: .frage, Zettelfeld, Auswertung
+     .m3-karte              Hülle der Spielkarte (article.play-card.lobby-live-card)
+     --t / --ab             Zeit seit Ankunft am Stamm / Beginn eines Teils (Choreografie)
+   ========================================================================== */
+
+/* ---------- Bühne ---------- */
+.m3 {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.m3 > * {
+  min-width: 0;
+}
+
+.m3-hand {
+  font-family: var(--hand);
+  font-weight: 600;
+}
+
+/* ---------- Die Spielkarte ----------
+   Die Hülle (article.play-card) ist kein Kasten mehr: Sie trägt nur die Systemkarte. */
+.m3 .play-card.m3-karte {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  color: var(--schrift);
+  cursor: default;
+  user-select: auto;
+  touch-action: auto;
+  transform: none;
+  transition: none;
+}
+
+.m3 .m3-karte::before,
+.m3 .m3-karte::after {
+  content: none;
+}
+
+.m3 .m3-karte > .karte {
+  width: 100%;
+}
+
+/* Die alten Kartenregeln (play-card-*, play-main-*) treffen dieselben Elemente:
+   hier gelten die Maße der Systemkarte. */
+.m3 .karte .karte__titel.play-card-format-badge {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-weight: 800;
+  font-stretch: 120%;
+  font-size: 3.05cqw;
+  letter-spacing: 0.13em;
+  line-height: 1.15;
+}
+
+.m3 .karte .kf.play-main-content {
+  position: absolute;
+  inset: 19cqw 9cqw 17.5cqw;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5.5cqw;
+}
+
+.m3 .karte .kf__text.play-main-text {
+  margin: 0;
+  color: inherit;
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.03;
+  letter-spacing: -0.008em;
+}
+
+.m3 .karte .play-main-text.t-xl { font-size: 13.4cqw; font-stretch: 88%; font-weight: 900; line-height: 0.96; letter-spacing: -0.02em; }
+.m3 .karte .play-main-text.t-l { font-size: 9.6cqw; line-height: 1; }
+.m3 .karte .play-main-text.t-m { font-size: 7.7cqw; }
+.m3 .karte .play-main-text.t-s { font-size: 6.4cqw; }
+.m3 .karte .play-main-text.t-xs { font-size: 5.05cqw; font-weight: 650; font-stretch: 88%; line-height: 1.13; }
+
+.m3 .karte .luecke {
+  font-size: 0.92em;
+}
+
+/* Match Me: Fuß der Karte als Pool-Plättchen. */
+.m3 .karte .pool span {
+  background: color-mix(in oklab, currentColor 13%, transparent);
+}
+
+/* Skalen-Ranking: Die Zehnerreihe zeigt keine Zahl vorab. */
+.m3 .karte .zehner span:nth-child(7) {
+  background: color-mix(in oklab, currentColor 13%, transparent);
+}
+
+.m3 .karte .zehner span:nth-child(7) i {
+  color: inherit;
+}
+
+/* ---------- Knöpfe ----------
+   Alte Knopfklassen (lobby-btn, lobby-text-btn, lobby-twist-btn) laden nach dem System
+   und würden das Stanzteil überschreiben; hier gilt wieder das Systemteil. */
+.m3 :is(.lobby-btn, .lobby-text-btn, .lobby-twist-btn).knopf {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.8em 1.25em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--kf);
+  color: var(--ka);
+  font-family: var(--druck);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: 15.5px;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  transform: none;
+  box-shadow: 0 var(--kh) 0 var(--kk), 0 calc(var(--kh) + 9px) 14px -7px rgb(var(--schatten) / 0.38);
+}
+
+.m3 :is(.lobby-btn, .lobby-text-btn, .lobby-twist-btn).knopf:hover {
+  text-decoration: none;
+  box-shadow: 0 calc(var(--kh) + 1px) 0 var(--kk), 0 calc(var(--kh) + 11px) 16px -7px rgb(var(--schatten) / 0.4);
+}
+
+.m3 :is(.lobby-btn, .lobby-text-btn, .lobby-twist-btn).knopf:active {
+  box-shadow: 0 1px 0 var(--kk), 0 3px 5px -3px rgb(var(--schatten) / 0.35);
+}
+
+.m3 .knopf.knopf--gross {
+  font-size: 19px;
+  font-weight: 900;
+  padding: 0.95em 1.45em;
+  border-radius: 17px;
+}
+
+.m3 .knopf.knopf--klein {
+  font-size: 13px;
+  padding: 0.62em 0.95em;
+  border-radius: 11px;
+}
+
+.m3 .knopf.knopf--leise {
+  background: transparent;
+  color: var(--schrift-2);
+  box-shadow: inset 0 0 0 2px var(--linie);
+}
+
+.m3 .knopf.knopf--leise:hover {
+  color: var(--schrift);
+  box-shadow: inset 0 0 0 2px var(--schrift-3);
+}
+
+.m3 .knopf.knopf--rund {
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.m3 .knopf svg:not(.z) {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* Auf Zetteln ist es immer hell: leise Knöpfe in Stiftfarbe. */
+.m3 .zettel .knopf--leise,
+.m3 .zettel .knopf--leise:hover {
+  color: var(--stift);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--stift) 28%, transparent);
+}
+
+.m3 .lobby-eo-submit-row,
+.m3 .lobby-game-controls {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.m3 .lobby-game-controls {
+  justify-content: center;
+}
+
+.m3 .lobby-guest-sync-hint {
+  margin: 0;
+  color: var(--schrift-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- Dein Zug (Tableau) ----------
+   Die Abschnitte tragen weiter .lobby-card; Aussehen und Maße kommen aus .tableau. */
+.m3 .lobby-card {
+  border: 0;
+}
+
+.m3 .lobby-card:not(.tableau) {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.m3 .tableau,
+.m3 .lobby-card.tableau {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px 20px 22px;
+  border-radius: 20px;
+  background: var(--tf);
+  color: var(--ta);
+  box-shadow: 0 5px 0 var(--tk), 0 22px 26px -18px rgb(var(--schatten) / 0.55);
+}
+
+.m3 .tableau > * {
+  margin: 0;
+}
+
+.m3 .tableau .tableau__fahne {
+  position: absolute;
+  left: 20px;
+  top: -13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 10px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sonne);
+  color: var(--tinte);
+  font-size: 11px;
+  rotate: -3deg;
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+.m3 .tableau h3 {
+  margin: 0;
+  color: inherit;
+  font-weight: 900;
+  font-stretch: 96%;
+  font-size: 22px;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.m3 .tableau p {
+  margin: 0;
+  color: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  opacity: 0.82;
+}
+
+.m3 .tableau p.tableau__gross {
+  opacity: 1;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.m3 .tableau .wartepunkte {
+  margin: 2px 0 0;
+}
+
+.m3 .tableau .tableau__los {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.m3 .tableau .tableau__los small {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+.m3 .tableau .m3-diskret {
+  margin-top: 2px;
+}
+
+.m3 .tableau .zahlen {
+  margin: 4px 0 0;
+}
+
+/* Sitzreihe: lange Namen (Bots) kürzen statt überlappen. */
+.m3 .sitze {
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+}
+
+.m3 .sitz__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Was man selbst eingeloggt hat: der eigene Zettel (oder verdeckt). */
+.m3 .lobby-dg-locked-quote.zettel {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 4px 0 2px;
+}
+
+.m3 .lobby-dg-locked-quote.zettel p {
+  color: var(--stift);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.14;
+  opacity: 1;
+}
+
+.m3 .lobby-dg-locked-quote.is-masked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px dashed var(--linie);
+  border-radius: 12px;
+  color: var(--schrift-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.m3 .lobby-dg-locked-quote.is-masked span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Schreiben: Eingabefelder sind Zettel ---------- */
+.m3 .m3-schreibzettel {
+  --dreh: -0.6deg;
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 2px;
+  padding: 14px 15px 9px;
+  cursor: text;
+}
+
+.m3 .m3-schreibzettel:focus-within {
+  outline: 3px solid var(--kobalt);
+  outline-offset: 4px;
+}
+
+[data-ausgabe='nacht'] .m3 .m3-schreibzettel:focus-within {
+  outline-color: var(--sonne);
+}
+
+.m3 .m3-schreibzettel :is(textarea, input) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  resize: none;
+  color: var(--stift);
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.18;
+  font-variation-settings: "BNCE" 14, "INFM" 34;
+}
+
+.m3 .m3-schreibzettel :is(textarea, input)::placeholder {
+  color: var(--stift);
+  opacity: 0.38;
+}
+
+.m3 .m3-schreibzettel .zettel__fuss {
+  justify-content: space-between;
+  min-height: 20px;
+}
+
+.m3 .lobby-dg-char-meta {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Der Doppelgänger ---------- */
+.m3 .lobby-dg-collision-alert {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--minus) 14%, var(--papier));
+  color: var(--minus);
+  font-size: 13.5px;
+  font-weight: 800;
+  opacity: 1;
+}
+
+/* Abstimmung = Auflösung vor dem Aufdecken: Die Zeit läuft um die kleine, schräge Karte. */
+.m3-aufloesung .frage .kartenplatz {
+  margin-bottom: 0;
+  rotate: -4deg;
+}
+
+.m3-aufloesung .frage .kartenplatz .karte {
+  rotate: 0deg;
+}
+
+.m3-aufloesung .frage .uhr {
+  right: -16px;
+  top: -18px;
+  scale: 0.78;
+}
+
+.m3-aufloesung .startzeile {
+  min-height: 62px;
+}
+
+.m3-aufloesung .frage__rechts .sitzreihe {
+  margin-top: 8px;
+  padding: 0;
+}
+
+/* Zettel zum Antippen */
+.m3 .faelschungen > button.zettel {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+  transition: translate 0.22s var(--feder), outline-color 0.2s;
+}
+
+.m3 .faelschungen > button.zettel .zettel__text {
+  display: block;
+}
+
+.m3 .faelschungen > button.zettel:hover {
+  translate: 0 -3px;
+}
+
+.m3 .faelschungen > button.zettel[aria-pressed='true'] {
+  translate: 0 -6px;
+  outline-color: var(--sonne);
+}
+
+.m3 .faelschungen > button.zettel:focus-visible {
+  outline-color: var(--kobalt);
+}
+
+.m3 .faelschungen > button.zettel:disabled {
+  translate: 0 0;
+  cursor: not-allowed;
+}
+
+.m3 .faelschungen > button.zettel:disabled .zettel__text {
+  opacity: 0.5;
+}
+
+/* ---------- Match Me If You Can ---------- */
+
+/* Stufen als kleine Kartenreihe (wie die Rundenleiste) */
+.m3 .m3-stufen {
+  justify-self: start;
+  min-width: 0;
+}
+
+.m3 .m3-stufen .rundenleiste__k b {
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.m3 .m3-stufen .rundenleiste__k.jetzt b {
+  font-size: 17px;
+}
+
+.m3 .m3-stufen .rundenleiste__text {
+  min-width: 0;
+}
+
+.m3 .m3-stufen .mm-result__nav {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+.m3 .m3-stufen .mm-result__nav .knopf {
+  width: 34px;
+  height: 34px;
+}
+
+/* Pool auf der Karte: verdeckt, solange geschrieben wird; danach liegen die genannten vorn. */
+.m3 .pool .m3-pool__zu {
+  height: 6.5cqw;
+  padding: 0;
+}
+
+.m3 .pool .m3-pool__genannt {
+  background: var(--auf);
+  color: var(--f);
+}
+
+/* Zuschauer-Wette: zwei Plättchen */
+.m3 .m3-wahlen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+
+.m3 .tableau .wahl {
+  border: 0;
+  padding: 11px 16px;
+  font-family: var(--druck);
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.m3 .tableau .wahl:not([aria-pressed='true']) {
+  background: var(--papier-2);
+}
+
+.m3 .tableau span.wahl {
+  cursor: default;
+}
+
+/* Stufenergebnis: Zettelfeld, Matches mit Stempel und Steinen, die zusammenrücken */
+.m3-aufloesung .frage__rechts .m3-stufen {
+  justify-self: stretch;
+}
+
+.m3-aufloesung .mm-result__body {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  width: 100%;
+  max-width: 900px;
+}
+
+.m3 .mm-match .zettel__text {
+  padding-right: 104px;
+  font-size: 25px;
+  line-height: 1.08;
+}
+
+.m3 .mm-match mark {
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  background: none;
+  color: inherit;
+  background-image: linear-gradient(transparent 58%, color-mix(in oklab, var(--limette) 85%, transparent) 58% 94%, transparent 94%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.m3 .mm-match .stempel {
+  right: 12px;
+  top: 10px;
+  padding: 4px 10px 5px;
+  border-width: 3px;
+  font-size: 17px;
+}
+
+.m3 .m3-steine {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.m3 .mm-answer {
+  display: inline-flex;
+}
+
+.m3 .m3-steine .mm-answer + .mm-answer {
+  margin-left: -8px;
+}
+
+.m3 .mm-answer .lobby-avatar {
+  --g: 24px;
+}
+
+.m3 .m3-namen {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m3 .m3-namen + .chip {
+  margin-left: auto;
+}
+
+.m3 .mm-answer__typed {
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.6;
+}
+
+.m3 .m3-ohne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  color: var(--schrift-3);
+}
+
+.m3 .m3-ohne .lobby-avatar {
+  --g: 22px;
+}
+
+.m3 .m3-wetten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m3 .mm-bet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.m3 .mm-bet .lobby-avatar {
+  --g: 26px;
+}
+
+.m3 .mm-bet .m3-hand {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.m3 .mm-result__examples {
+  width: 100%;
+}
+
+.m3 .mm-result__examples summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--schrift-3);
+  cursor: pointer;
+  list-style: none;
+}
+
+.m3 .mm-result__examples summary::-webkit-details-marker {
+  display: none;
+}
+
+.m3 .mm-result__examples[open] summary .z {
+  rotate: 180deg;
+}
+
+.m3 .m3-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m3 .m3-pool li {
+  padding: 8px 13px;
+  border-radius: 99px;
+  background: var(--papier);
+  color: var(--schrift-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--papier-kante);
+}
+
+.m3 .lobby-game-controls.rundenfuss {
+  justify-content: center;
+}
+
+/* ---------- Beste Antwort ---------- */
+
+/* Kleine Zeile über dem Zettel im Tableau */
+.m3 .tableau p.etikett {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  opacity: 0.6;
+}
+
+/* Zettel im Tableau behalten ihre Handschrift. */
+.m3 .tableau .zettel .zettel__text {
+  color: var(--stift);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.14;
+  opacity: 1;
+}
+
+.m3 .tableau .zettel {
+  margin: 4px 0 2px;
+}
+
+.m3 .tableau .m3-schauzettel .zettel__text {
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+.m3 .m3-schauzettel[data-m3-frisch] {
+  animation: landen 0.55s var(--feder) backwards;
+}
+
+/* Drei Urteils-Plättchen */
+.m3 .tableau .m3-urteile {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: none;
+}
+
+.m3 .zahl.m3-urteil {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  height: 62px;
+  border: 0;
+  font-family: var(--druck);
+  cursor: pointer;
+}
+
+.m3 .zahl.m3-urteil b {
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.m3 .zahl.m3-urteil small {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.m3 span.zahl.m3-urteil {
+  flex: none;
+  width: 66px;
+  background: var(--sonne);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  cursor: default;
+}
+
+/* Anonyme Stimmkarten (Sitzreihe ohne Steine) */
+.m3 .m3-stimmkarten .sitze {
+  grid-template-columns: repeat(auto-fill, 44px);
+  gap: 10px 8px;
+}
+
+.m3 .m3-stimmkarten .sitz.ist-drin .minikarte {
+  animation-delay: var(--m3-fall, 0ms);
+}
+
+.m3 .m3-stimmkarten .sitz.m3-lag .minikarte {
+  animation: none;
+}
+
+/* Zettelfeld unter der Bühne: gesehen, oben, verdeckt */
+.m3-runde > :is(.block-titel, .faelschungen, .rundenfuss) {
+  align-self: center;
+}
+
+.m3 .m3-zettelstapel .zettel {
+  min-height: 78px;
+}
+
+.m3 .m3-platzhalter {
+  place-items: center;
+  align-content: center;
+  border: 2px dashed var(--linie);
+  background: none;
+  color: var(--schrift-3);
+  box-shadow: none;
+  rotate: 0deg;
+}
+
+.m3 .m3-platzhalter::before {
+  display: none;
+}
+
+.m3 .m3-platzhalter p {
+  margin: 0;
+}
+
+.m3 .m3-gesehen .zettel__text {
+  font-size: 17px;
+}
+
+.m3 .m3-leer {
+  opacity: 0.4;
+}
+
+.m3 .m3-zu {
+  align-content: center;
+}
+
+.m3 .m3-zu .zettel__text {
+  text-align: center;
+  opacity: 0.28;
+}
+
+/* Auflösung: Platz, Autor, Stimmen-Steine */
+.m3 .zettel .medaille {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--m) 62%, #000);
+}
+
+.m3 .m3-platz {
+  font-weight: 900;
+  opacity: 0.55;
+}
+
+.m3 .ba-item__author {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m3 .ba-vote {
+  display: inline-flex;
+}
+
+.m3 .m3-stimmen {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.m3 .m3-stimmen + .m3-stimmen {
+  margin-left: 8px;
+}
+
+.m3 .zettel__opfer .ba-vote .lobby-avatar,
+.m3 .zettel__opfer .mm-answer .lobby-avatar {
+  --g: 19px;
+  margin-left: 0;
+}
+
+.m3 .m3-stimmen .ba-vote + .ba-vote {
+  margin-left: -8px;
+}
+
+.m3 .ba-item--sieger .ba-vote .lobby-avatar {
+  --g: 22px;
+}
+
+.m3 .ba-vote[data-annulled] {
+  opacity: 0.35;
+}
+
+.m3 .ba-result__trolls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0;
+  color: var(--minus);
+}
+
+/* ---------- Skalen-Ranking ---------- */
+
+/* Die eigene, geheime Zahl: Plättchenreihe 1–10 im Tableau */
+.m3 .m3-meine-zahl {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.m3 .tableau .zahlen {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 7px;
+  max-width: none;
+  margin: 0;
+}
+
+.m3 :is(span, strong).zahl {
+  cursor: default;
+}
+
+.m3 :is(span, strong).zahl:hover {
+  translate: none;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+}
+
+.m3 .m3-meine-zahl .zahlen .zahl {
+  height: 40px;
+  font-size: 19px;
+  opacity: 0.5;
+}
+
+.m3 :is(span, strong).zahl.ist-meine,
+.m3 :is(span, strong).zahl.ist-meine:hover {
+  translate: 0 3px;
+  background: var(--sonne);
+  color: var(--tinte);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  opacity: 1;
+}
+
+.m3 .m3-meine-zahl__zeile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.m3 .sr-own-card__label {
+  opacity: 0.6;
+}
+
+.m3 .sr-own-card__value {
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.m3 .sr-own-card__value.zahl {
+  width: 38px;
+  height: 36px;
+  font-size: 18px;
+}
+
+.m3 .tableau .sr-own-card__toggle {
+  margin-left: auto;
+}
+
+.m3 .tableau .m3-meine-zahl--kompakt {
+  margin-top: 2px;
+}
+
+/* Sortieren: die Reihe der Plätze */
+.m3 .sr-board {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  width: 100%;
+  max-width: 900px;
+  min-width: 0;
+}
+
+.m3 .sr-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  gap: 20px 12px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m3 .sr-slot {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.m3 .sr-slot__body {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  width: 100%;
+  min-width: 0;
+  min-height: 124px;
+  margin: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+}
+
+.m3 .sr-slot__body.zettel {
+  padding: 30px 12px 11px;
+}
+
+.m3 button.sr-slot__body,
+.m3 .sr-tray-card {
+  cursor: pointer;
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+  transition: translate 0.22s var(--feder), outline-color 0.2s, border-color 0.2s;
+}
+
+.m3 button.sr-slot__body.zettel:hover {
+  translate: 0 -3px;
+}
+
+.m3 .sr-slot[data-selected] .sr-slot__body.zettel {
+  translate: 0 -6px;
+  outline-color: var(--sonne);
+}
+
+.m3 button.sr-slot__body:focus-visible {
+  outline-color: var(--kobalt);
+}
+
+.m3 .sr-slot__pos {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  font-family: var(--druck);
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--tinte);
+  opacity: 0.4;
+}
+
+.m3 .sr-slot__text.zettel__text,
+.m3 .sr-result__text.zettel__text {
+  display: block;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+
+.m3 .sr-slot__body .zettel__fuss {
+  min-height: 0;
+}
+
+/* Leerer Platz */
+.m3 .sr-slot__body.m3-platzhalter {
+  align-content: center;
+  justify-items: center;
+  padding: 0;
+  border: 2px dashed var(--linie);
+  border-radius: 12px;
+}
+
+.m3 .sr-slot__body.m3-platzhalter .sr-slot__pos {
+  position: static;
+  font-size: 30px;
+  color: var(--schrift-3);
+  opacity: 0.55;
+}
+
+.m3 .sr-slot__body.m3-platzhalter .sr-slot__text {
+  display: none;
+}
+
+.m3 .sr-slot[data-selected] .sr-slot__body.m3-platzhalter,
+.m3 .sr-slot.is-drag-over .sr-slot__body {
+  border-color: var(--sonne);
+  outline-color: var(--sonne);
+}
+
+.m3 .sr-slot.is-dragging,
+.m3 .sr-tray-card.is-dragging {
+  opacity: 0.45;
+}
+
+.m3 .sr-slot__remove {
+  position: absolute;
+  top: -11px;
+  right: -7px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+}
+
+.m3 .sr-slot__remove .z {
+  width: 13px;
+  height: 13px;
+}
+
+.m3 .m3-enden {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 900px;
+  margin-top: -8px;
+  color: var(--schrift-3);
+}
+
+.m3 .m3-enden span:last-child {
+  text-align: right;
+}
+
+.m3 .sr-board__hint {
+  min-height: 20px;
+  margin: -6px 0 0;
+  color: var(--schrift-2);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Offene Antworten */
+.m3 .sr-tray {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  width: 100%;
+  border-radius: 14px;
+  outline: 2px dashed transparent;
+  outline-offset: 10px;
+  transition: outline-color 0.2s;
+}
+
+.m3 .sr-tray.is-drag-over {
+  outline-color: var(--sonne);
+}
+
+.m3 .sr-tray-card {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+}
+
+@container (min-width: 700px) {
+  .m3 .sr-tray__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .m3 .sr-tray__list > .zettel:last-child:nth-child(odd) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+.m3 .startzeile .m3-meine-zahl {
+  margin-left: auto;
+}
+
+.m3 .sr-tray-card .zettel__text {
+  display: block;
+}
+
+.m3 .sr-tray-card:hover {
+  translate: 0 -3px;
+}
+
+.m3 .sr-tray-card[aria-pressed='true'] {
+  translate: 0 -6px;
+  outline-color: var(--sonne);
+}
+
+.m3 .sr-tray-card:focus-visible {
+  outline-color: var(--kobalt);
+}
+
+/* Auflösung: die große Zehnerskala */
+.m3 .m3-skala {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  max-width: 620px;
+}
+
+.m3 .m3-skala .m3-enden {
+  margin-top: 0;
+}
+
+.m3 .m3-skala__feld {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 8px);
+  align-items: end;
+}
+
+.m3 .m3-skala__spalte {
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  align-content: end;
+  min-width: 0;
+}
+
+.m3 .m3-skala__steine {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 3px;
+  min-height: clamp(26px, 3.4vw, 38px);
+}
+
+.m3 .m3-skala__steine > span {
+  display: inline-flex;
+}
+
+.m3 .m3-skala__steine .lobby-avatar {
+  --g: clamp(24px, 3.2vw, 36px);
+}
+
+.m3 .m3-skala__zahl {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--schrift) 11%, transparent);
+  color: var(--schrift);
+  font-weight: 900;
+  font-stretch: 108%;
+  font-size: clamp(13px, 1.5vw, 19px);
+  line-height: 1;
+}
+
+.m3 .m3-skala__zahl i {
+  font-style: normal;
+}
+
+.m3 .m3-skala__spalte.ist-belegt .m3-skala__zahl {
+  background: var(--petrol);
+  color: var(--creme);
+  animation: m3-faerben 0.3s both;
+  animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms));
+}
+
+@keyframes m3-faerben {
+  from {
+    background: color-mix(in oklab, var(--schrift) 11%, transparent);
+    color: var(--schrift);
+  }
+}
+
+/* Auflösung: Zettel mit Zahl */
+.m3 .sr-result__card .sr-slot__body {
+  cursor: default;
+}
+
+.m3 .sr-result__num.zahl {
+  position: absolute;
+  top: -13px;
+  left: -7px;
+  z-index: 1;
+  width: 38px;
+  height: 36px;
+  font-family: var(--druck);
+  font-size: 19px;
+  rotate: -5deg;
+}
+
+.m3 .sr-result__num.zahl.ist-meine {
+  translate: none;
+}
+
+.m3 .sr-result__card .zettel__fuss {
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  font-size: 12px;
+}
+
+.m3 .sr-result__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.m3 .sr-result__author > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m3 .sr-result__hits.zettel__opfer,
+.m3 .sr-result__mine,
+.m3 .sr-result__troll {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+
+.m3 .sr-result__mine[data-outcome='hit'] {
+  color: #0e8b59;
+}
+
+.m3 .sr-result__mine[data-outcome='miss'],
+.m3 .sr-result__troll {
+  color: #d8361c;
+}
+
+.m3 .sr-result__players {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m3 .sr-result__players > .etikett {
+  color: var(--schrift-3);
+}
+
+.m3 .sr-result__player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--schrift);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.m3 .sr-result__player .lobby-avatar {
+  --g: 24px;
+}
+
+.m3 .sr-result__player > span {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m3 .sr-result__player strong {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.m3 .sr-result__player[data-outcome='perfect'] strong {
+  color: var(--plus);
+}
+
+/* ---------- Diskussions-Twist: ein Streifen Karton unter der Auflösung ---------- */
+.m3 .g4-twist {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.m3 .lobby-twist-reveal-box {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 16px 18px 15px;
+  border: 0;
+  border-radius: 0 0 14px 14px;
+  background: var(--papier);
+  color: var(--schrift);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 4px 0 var(--papier-kante), 0 14px 16px -10px rgb(var(--schatten) / 0.45);
+}
+
+.m3 .lobby-twist-reveal-box p {
+  margin: 0;
+  font-size: 15px;
+  color: inherit;
+}
+
+.m3 .g4-twist .etikett {
+  color: var(--schrift-3);
+}
+
+.m3 .g4-twist .knopf .z {
+  transition: rotate 0.3s var(--weich);
+}
+
+.m3 .g4-twist .knopf[aria-expanded='true'] .z {
+  rotate: 180deg;
+}
+
+/* ---------- Bewegung aus: gilt für alle Teile dieses Pakets ---------- */
+html[data-animations='off'] .m3 *,
+html[data-animations='off'] .m3 *::before,
+html[data-animations='off'] .m3 *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3 *,
+  .m3 *::before,
+  .m3 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Doppelgänger · Auflösung = Mockup-Szene „aufloesung“
+   Szenenaufbau (.frage, .faelschungen, .block-titel) aus szenen.css; hier nur,
+   was die App dazu braucht: Bühne wie .mitte, Karte in der Frage, Zeitsteuerung.
+   Zeit: --t = verstrichene ms seit Ankunft (am Stamm), --ab = Beginn des Teils.
+   ========================================================================== */
+.m3-aufloesung { display: grid; gap: 22px; justify-items: center; width: 100%; min-width: 0; }
+.m3-aufloesung .frage__rechts > * { margin: 0; }
+.m3-aufloesung .m3-gross { margin: 0; }
+.m3-aufloesung .m3-notiz { font-size: clamp(22px, 2.4vw, 32px); }
+.m3-aufloesung .frage__titel .stein,
+.m3-aufloesung .frage__titel .lobby-avatar { --g: 24px; }
+.m3-aufloesung .zettel__fuss .lobby-avatar { --g: 22px; }
+.m3-aufloesung .zettel__opfer .lobby-avatar { --g: 19px; margin-left: -9px; }
+.m3-aufloesung .zettel__opfer .lobby-avatar:first-of-type { margin-left: 0; }
+.m3-aufloesung .zettel__opfer.m3-niemand { margin-left: 0; }
+.m3-aufloesung .m3-rechts { margin-left: auto; }
+.m3-aufloesung .faelschungen:empty { display: none; }
+.m3-aufloesung .m3-fuss-wrap { width: 100%; max-width: 900px; display: flex; justify-content: center; }
+.m3-aufloesung .round-summary,
+.m3-aufloesung .auswertung { width: 100%; max-width: 900px; }
+
+/* Choreografie: Stempel knallt, Zettel wackelt, Fuß und Chips ploppen – zeitversetzt ab --ab. */
+.m3-aufloesung .m3-knall { animation: stempeln .5s cubic-bezier(.2, 1.2, .3, 1) both; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)); }
+.m3-aufloesung .m3-wackel { animation: wackeln .45s both; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)); }
+.m3-aufloesung .m3-fuss > * { animation: m3-fuss .35s var(--feder) both; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)); }
+.m3-aufloesung .m3-fuss > .m3-plopp { animation: plopp .4s var(--feder) both; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)); }
+/* Weitere Auflösungen nach demselben Muster: Teile landen ab --ab, Zettel mit Stempel wackeln ab --ab2. */
+.m3-aufloesung .m3-lande { animation: landen .55s var(--feder) both; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)); }
+.m3-aufloesung .m3-lande.m3-wackel { animation: landen .55s var(--feder) both, wackeln .45s forwards; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)), calc(var(--ab2, 0ms) - var(--t, 0ms)); }
+.m3-aufloesung .m3-plopp { animation: plopp .4s var(--feder) both; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)); }
+.m3-aufloesung .m3-rueckt { animation: m3-ruecken .55s var(--feder) both; animation-delay: calc(var(--ab, 0ms) - var(--t, 0ms)); }
+@keyframes m3-ruecken { from { translate: calc(var(--k, 0) * 18px) 0; } }
+@keyframes m3-fuss { from { opacity: 0; translate: 0 6px; } }
+html[data-animations="off"] .m3-aufloesung *,
+html[data-animations="off"] .m3-aufloesung { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .m3-aufloesung, .m3-aufloesung * { animation: none !important; }
+}
+@media (max-width: 899px) {
+  .m3-aufloesung .zettel--echt .zettel__text { padding-right: 84px; }
+}

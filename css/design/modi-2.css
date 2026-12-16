@@ -1,0 +1,261 @@
+/* ==========================================================================
+   IMPULS · Paket „modi-2“
+   Nischen-Top-3, Advocatus Diaboli, Overrated/Underrated – Bühne nach Mockup
+   (Szenen „runde“ und „aufloesung“ aus design/quelle/spiel.js).
+   Karte, Tableau, Sitzreihe, Zettel, Stempel, Knöpfe und Lasche kommen aus dem
+   System (design/system/impuls.css) und dem Szenenaufbau (css/design/szenen.css);
+   der App-Anschluss der Bühne (.m1-buehne, .m1-karte, .m1-zug, .m1-sitzreihe)
+   steht bei der Referenz in modi-1.css. Hier nur, was diese drei Modi dazu brauchen.
+   ========================================================================== */
+
+/* ---------- Gemeinsam ---------- */
+.m2-buehne > .lobby-round-banner { width: 100%; max-width: 860px; }
+.m2-buehne .sitz__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.m2-buehne .tableau h3, .m2-buehne .tableau p:not(.tableau__gross) { overflow-wrap: anywhere; }
+.m2-buehne .sitze { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+.m2-buehne .tableau__zeile { margin-top: 2px; }
+.m2-buehne .tableau .chip.m2-plopp { animation: plopp .45s var(--feder) both; }
+
+/* Die Karte dreht sich um (wie .ist-verdeckt → offen), re-render-sicher über --m2-ab. */
+.m2-karte.m2-deckt-auf .karte__dreh { animation: m2-umdrehen .75s var(--weich) var(--m2-ab, 0ms) both; }
+@keyframes m2-umdrehen { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
+
+/* Auflösung mit mehreren Punktequellen (Muster Doppelgänger) */
+.m2-aufloesung { display: grid; gap: 22px; justify-items: center; width: 100%; min-width: 0; }
+.m2-aufloesung .frage__rechts > *, .m2-aufloesung .m2-gross { margin: 0; }
+.m2-aufloesung .m2-gross { overflow-wrap: anywhere; }
+.m2-aufloesung .frage__titel .stein { --g: 24px; width: var(--g); height: var(--g); }
+.m2-aufloesung .round-summary, .m2-aufloesung .auswertung { width: 100%; max-width: 900px; }
+.m2-rundenfuss { width: 100%; max-width: 900px; }
+
+/* ---------- Advocatus Diaboli ---------- */
+/* Kartenfuß: Nach dem Aufdecken steht die vergebene Note gefüllt (gedruckt ist es die 3). */
+.m2-karte .noten span.ist-an { background: currentColor; }
+.m2-karte .noten span.ist-an i { font-style: normal; color: var(--f); }
+.m2-karte .noten[data-note] span:last-child:not(.ist-an) { background: none; }
+
+/* Bewertung: dieselben Noten wie im Kartenfuß, groß und als Auswahl. */
+.m2-buehne .tableau .m2-noten { display: flex; align-items: center; gap: 11px; margin-top: 6px; }
+.m2-note {
+  display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 0; border-radius: 50%;
+  border: 3.5px solid currentColor; background: none; color: inherit; cursor: pointer;
+  font-family: var(--druck); font-weight: 900; font-size: 26px; line-height: 1;
+  transition: translate .14s var(--feder), background .15s;
+}
+.m2-note i { font-style: normal; }
+button.m2-note:hover { translate: 0 -2px; }
+.m2-note.is-selected { background: currentColor; }
+.m2-note.is-selected i { color: var(--tf); }
+.m2-noten--eine .m2-note { width: 34px; height: 34px; border-width: 2.5px; font-size: 17px; cursor: default; }
+.m2-buehne .tableau .m2-noten__wort { min-height: 1.38em; }
+
+/* Minikarten der Jury: Violett wie die Karte, darauf die Note. */
+.m2-buehne[data-mode="advocatus_diaboli"] .sitz:not([data-wahl]) {
+  --mf: var(--violett); --ma: var(--creme); --mk: color-mix(in oklab, var(--violett) 64%, #000);
+}
+
+/* Rednerfolge: Steine in ausgeloster Reihenfolge. Wer dran ist, steht vor; wer war, trägt seine Punkte. */
+.m2-folge .m2-folge__steine { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 18px 6px; margin: 0; padding: 6px 0 0; list-style: none; }
+.m2-buehne > .m2-folge { max-width: 860px; }
+.m2-redner .stein.lobby-avatar { --g: 36px; width: var(--g); height: var(--g); margin-top: 0; transition: translate .3s var(--feder); }
+.m2-redner.is-current .stein.lobby-avatar { translate: 0 -6px; }
+.m2-redner.is-current::before {
+  content: ""; position: absolute; left: 50%; top: -19px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
+  background: var(--zinnober); animation: wippen 1s ease-in-out infinite;
+}
+.m2-redner.is-upcoming .sitz__name { color: var(--schrift-3); }
+.m2-redner .m2-redner__punkte { position: absolute; z-index: 3; left: 50%; top: -9px; margin-left: 5px; min-width: 28px; height: 20px; padding: 0 6px; font-size: 12px; }
+
+/* Rundenauflösung: je Plädoyer ein Blatt mit Redner, These, Einzelnoten. */
+.m2-plaedoyers { margin: 0; padding: 0; list-style: none; }
+.m2-plaedoyer {
+  display: grid; align-content: start; gap: 11px; min-width: 0; padding: 13px 15px 14px; border-radius: 13px;
+  background: var(--papier); color: var(--schrift); box-shadow: 0 3px 0 var(--papier-kante);
+}
+.m2-plaedoyers > .m2-plaedoyer:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); }
+.m2-plaedoyer__kopf { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.m2-kronstein { position: relative; display: inline-grid; flex: none; }
+.m2-kronstein .stein { --g: 30px; width: var(--g); height: var(--g); }
+.m2-plaedoyer__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--hand); font-weight: 700; font-size: 20px; line-height: 1.1; }
+.m2-plaedoyer__schnitt { margin-left: auto; flex: none; color: var(--schrift-3); }
+.m2-plaedoyer .chip { flex: none; }
+.m2-chip--null { background: var(--tisch-tief); color: var(--schrift-3); box-shadow: none; }
+.m2-plaedoyer__these { margin: 0; font-weight: 800; font-stretch: 84%; font-size: 17px; line-height: 1.14; text-wrap: balance; }
+.m2-plaedoyer__stimmen { display: flex; flex-wrap: wrap; gap: 6px 12px; padding-top: 10px; border-top: 1.5px dashed var(--linie); }
+.m2-stimme { display: inline-flex; align-items: center; gap: 5px; font-weight: 900; font-size: 14px; line-height: 1; font-variant-numeric: tabular-nums; }
+.m2-stimme .stein { --g: 22px; width: var(--g); height: var(--g); }
+
+/* ---------- Overrated / Underrated ---------- */
+/* Kartenfuß lager3 mit den Steinen in ihren Lagern (wie .eo__lager auf der Entweder-oder-Karte). */
+.m2-karte .kf:has(.m2-lager3) { inset: 17.5cqw 8cqw 15.5cqw; gap: 4.2cqw; }
+.m2-karte .lager3.m2-lager3 { gap: 1.6cqw; }
+.m2-karte .m2-lager3 li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.5cqw 2.4cqw;
+  padding: 2cqw 3.2cqw; border-radius: 4.4cqw; transition: background .35s, color .35s;
+}
+.m2-karte .m2-lager3 li.ist-leer { opacity: .5; }
+.m2-lager__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m2-lager__zahl { font-weight: 900; font-stretch: 112%; font-size: 5.4cqw; line-height: .9; font-variant-numeric: tabular-nums; }
+.m2-lager__steine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1.3cqw; }
+.m2-lager__platz { display: inline-grid; }
+.m2-lager3--landet .m2-lager__platz { animation: plopp .45s var(--feder) both; }
+.m2-lager__platz .stein { --g: 7.4cqw; width: var(--g); height: var(--g); }
+.m2-lager__mehr { font-weight: 800; font-size: 3.2cqw; }
+.m2-karte .lager3 li.ist-an { background: color-mix(in oklab, currentColor 18%, transparent); }
+.m2-karte .lager3 li.ist-sieger { background: var(--auf); border-color: var(--auf); color: var(--f); }
+
+/* Wahl im Tableau: Plättchen in der Form der Lager, mit denselben Zeichen. */
+.m2-buehne .tableau .m2-lagerwahlen { display: grid; gap: 8px; margin-top: 4px; }
+.m2-lagerwahl {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 11px; padding: 10px 16px 11px;
+  border: 2.5px solid currentColor; border-radius: 22px; background: none; color: inherit; text-align: left; cursor: pointer;
+  font-family: var(--druck); transition: translate .14s var(--feder), background .15s, color .15s;
+}
+.m2-lagerwahl .z { grid-row: 1 / span 2; width: 18px; height: 18px; }
+.m2-lagerwahl__name { font-weight: 800; font-stretch: 104%; font-size: 16px; line-height: 1.1; }
+.m2-lagerwahl small { grid-column: 2; font-weight: 600; font-size: 12.5px; line-height: 1.2; opacity: .74; }
+.m2-lagerwahl:hover { translate: 0 -2px; }
+.m2-lagerwahl.is-selected { background: var(--ta); border-color: var(--ta); color: var(--tf); }
+.m2-lagerwahl[disabled] { opacity: .42; cursor: not-allowed; translate: none; }
+.m2-lagerzeile {
+  display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 5px 11px 5px 9px; border-radius: 99px;
+  border: 2px solid currentColor; font-weight: 800; font-stretch: 104%; font-size: 13.5px; line-height: 1;
+}
+.m2-lagerzeile .z { width: 12px; height: 12px; }
+.m2-buehne .tableau__zeile .stein { --g: 26px; width: var(--g); height: var(--g); }
+
+/* Sprecherwahl: Spielsteine als Auswahl-Plättchen. */
+.m2-buehne .tableau .m2-kandidaten { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
+.m2-kandidat.wahl { max-width: 100%; padding: 5px 15px 5px 5px; border: 0; cursor: pointer; font-family: var(--hand); font-weight: 700; font-size: 18px; }
+.m2-kandidat.wahl:not([aria-pressed="true"]) { background: var(--tisch); box-shadow: 0 3px 0 var(--tisch-tief); }
+.m2-kandidat .stein { --g: 28px; width: var(--g); height: var(--g); }
+.m2-kandidat__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Minikarten: Grün wie die Karte, darauf das Zeichen des Lagers. */
+.m2-buehne[data-mode="overrated_underrated"] .sitz:not([data-wahl]) {
+  --mf: var(--gruen); --ma: var(--tinte); --mk: color-mix(in oklab, var(--gruen) 64%, #000);
+}
+.m2-buehne .minikarte__vorn .z { width: 17px; height: 17px; }
+.m2-buehne .sitz.m2-dran::after {
+  content: ""; position: absolute; left: 50%; top: -14px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+  background: var(--zinnober); animation: wippen 1s ease-in-out infinite;
+}
+
+/* Ergebnis im Tableau: drei Zahlen, in der Reihenfolge der Lager. */
+.m2-buehne .tableau .m2-drei { display: flex; align-items: baseline; gap: .16em; }
+.m2-drei i { font-style: normal; opacity: .32; }
+
+/* Plädoyer, Jury, Stichwahl: je Lager ein Blatt, das Urteil wird gestempelt. */
+.m2-plaedoyer { position: relative; }
+.m2-plaedoyer .stempel { right: 12px; top: 11px; font-size: 15px; border-width: 3px; mix-blend-mode: normal; background: none; }
+.m2-aufloesung .stempel.m2-knallt { animation: stempeln .5s cubic-bezier(.2, 1.2, .3, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 420ms); }
+.m2-plaedoyer__zeile { margin: 0; font-weight: 600; font-size: 14.5px; line-height: 1.35; color: var(--schrift-2); }
+
+/* ---------- Nischen-Top-3 ---------- */
+/* Medaille wie im Kartenfuß (.medaille), in festen Maßen für Tableau und Zettel. */
+.m2-medaille {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  font-family: var(--druck); font-weight: 900; font-stretch: 110%; font-size: 14.5px; line-height: 1;
+}
+.medaille.m2-medaille { color: var(--tinte); box-shadow: 0 2.5px 0 color-mix(in oklab, var(--m) 62%, #000); }
+.m2-medaille--ohne { border: 2px solid currentColor; font-size: 12.5px; opacity: .6; }
+.m2-medaille--haken { background: var(--schrift); color: var(--papier); }
+.m2-medaille .z { width: 13px; height: 13px; }
+
+/* Platz 1–3: Medaille vorn, dahinter die gepunktete Linie des Kartenfußes, darauf die Handschrift. */
+.m2-plaetze { display: grid; gap: 9px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.m2-buehne .tableau .m2-plaetze { margin-top: 4px; }
+.m2-platz { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.m2-platz__text, .m2-platz__eingabe {
+  flex: 1; min-width: 0; padding: 3px 2px 4px; border: 0; border-bottom: 2.5px dotted color-mix(in oklab, currentColor 42%, transparent);
+  border-radius: 0; background: none; color: inherit; text-align: left; overflow-wrap: anywhere;
+  font-family: var(--hand); font-weight: 700; font-size: 20px; line-height: 1.15;
+}
+.m2-platz__eingabe { width: 100%; outline: none; }
+.m2-platz__eingabe::placeholder { color: color-mix(in oklab, currentColor 46%, transparent); font-weight: 600; }
+.m2-platz__eingabe:focus { border-bottom-style: solid; border-bottom-color: currentColor; }
+.m2-platz--feld.is-duplicate .m2-platz__eingabe { border-bottom-style: solid; border-bottom-color: var(--minus); }
+.m2-platz__status { flex: none; margin-left: auto; opacity: .62; }
+.m2-platz__dazu { flex: none; font-weight: 900; font-size: 13px; }
+.m2-platz--stein .stein { --g: 30px; width: var(--g); height: var(--g); }
+.m2-plaetze--gross .m2-medaille { width: 34px; height: 34px; font-size: 17px; }
+.m2-plaetze--gross .m2-platz__text { font-size: clamp(21px, 2.1vw, 27px); }
+.m2-hinweis { display: flex; align-items: center; gap: 7px; margin: 0; font-weight: 700; font-size: 13px; line-height: 1.3; }
+.m2-hinweis:empty { display: none; }
+.m2-hinweis.is-error { color: var(--minus); }
+.m2-hinweis svg { flex: none; width: 15px; height: 15px; }
+.m2-buehne .tableau .m2-zwischen { margin-top: 8px; color: var(--schrift-3); }
+.m2-eigene { display: grid; gap: 8px; }
+
+/* Ein Platz zum Belegen: Wer dran ist, liegt auf dem Tisch-Ton. */
+.m2-platz--wahl { gap: 6px; }
+.m2-platz__knopf {
+  display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; padding: 5px 12px 5px 5px; border: 0;
+  border-radius: 99px 14px 14px 99px; background: none; color: inherit; cursor: pointer; font: inherit; text-align: left;
+}
+.m2-platz--wahl.is-active .m2-platz__knopf { background: var(--tisch); box-shadow: inset 0 0 0 2.5px currentColor; }
+.m2-platz--wahl.is-active .m2-platz__text { border-bottom-color: transparent; }
+.m2-platz--wahl:not(.is-filled) .m2-platz__text { font-family: var(--druck); font-weight: 600; font-size: 14px; color: var(--schrift-3); }
+.m2-platz__weg {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--tisch); color: inherit; cursor: pointer;
+}
+.m2-platz__weg .z { width: 11px; height: 11px; }
+
+/* Zettel zum Antippen: Pool, Schnellabstimmung, Gruppen-Ranking, Freigabe. */
+.m2-buehne .tableau .m2-zettelwahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 14px 10px; padding-top: 8px; }
+.m2-zettel {
+  align-content: start; min-height: 56px; padding: 11px 12px 10px; border: 0; cursor: pointer; text-align: left; font: inherit;
+  transition: translate .14s var(--feder), rotate .14s var(--feder);
+}
+.m2-zettel .zettel__text { font-size: 16px; overflow-wrap: break-word; hyphens: auto; }
+.m2-zettel:hover:not([disabled]) { translate: 0 -3px; }
+.m2-zettel.is-picked { rotate: 0deg; translate: 0 -3px; box-shadow: 0 0 0 3px var(--schrift), 0 14px 14px -10px rgb(var(--schatten) / .5); }
+.m2-zettel[disabled] { opacity: .48; cursor: not-allowed; }
+.m2-zettel__marke { position: absolute; right: -7px; top: -10px; display: grid; }
+
+/* Minikarten: Sonne wie die Karte. */
+.m2-buehne[data-mode="nischen_top_3"] .sitz:not([data-wahl]) {
+  --mf: var(--sonne); --ma: var(--tinte); --mk: color-mix(in oklab, var(--sonne) 64%, #000);
+}
+
+/* Auflösung: die echte Top 3 als großer Zettel mit Stempel, die Tipps als Zettel daneben. */
+.m2-gross--hand { font-family: var(--hand); font-stretch: 100%; font-weight: 700; font-size: clamp(30px, 3.8vw, 46px); line-height: 1.05; letter-spacing: 0; }
+.m2-echt { width: 100%; max-width: 480px; padding: 20px 22px 18px; }
+.m2-echt .m2-platz:first-child .m2-platz__text { margin-right: 96px; }
+.m2-echt .stempel { right: 14px; top: 12px; font-size: 19px; }
+.m2-mini { margin: 0; color: var(--schrift-2); font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.m2-mini b { color: var(--schrift); }
+.m2-zettelreihe { margin: 0; padding: 0; list-style: none; }
+.m2-zettelreihe > .zettel { grid-template-columns: minmax(0, 1fr); min-width: 0; align-content: start; gap: 13px; padding: 16px 16px 12px; }
+.m2-zettelreihe .zettel__fuss { min-width: 0; }
+.m2-tippzettel .m2-platz__text { font-size: 18px; }
+.m2-platz mark { background: none; color: inherit; }
+.m2-platz[data-match="exact_pos"] mark, .m2-platz[data-match="wrong_pos"] mark, .m2-platz[data-match="duplicate_credit"] mark {
+  background-image: linear-gradient(transparent 58%, color-mix(in oklab, var(--m2-marker, var(--limette)) 85%, transparent) 58% 94%, transparent 94%);
+  padding: 0 .12em; margin: 0 -.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.m2-platz[data-match="wrong_pos"], .m2-platz[data-match="duplicate_credit"] { --m2-marker: var(--sonne); }
+.m2-platz[data-match="miss"] .m2-platz__text, .m2-platz[data-match="empty"] .m2-platz__text { opacity: .5; }
+.m2-zettel__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--hand); font-weight: 700; font-size: 16.5px; }
+.zettel__fuss .m2-kronstein .stein { --g: 24px; width: var(--g); height: var(--g); }
+.zettel__fuss .m2-kronstein + .m2-kronstein { margin-left: -13px; }
+.m2-zettelreihe .zettel__opfer { flex: none; }
+.m2-antwort .zettel__text { padding-left: 16px; overflow-wrap: anywhere; }
+.m2-antwort__rang { position: absolute; left: -9px; top: -12px; display: grid; }
+.m2-antwort__rang .m2-medaille--ohne { background: var(--zettel); opacity: 1; border-color: color-mix(in oklab, var(--stift) 38%, transparent); color: color-mix(in oklab, var(--stift) 62%, transparent); }
+.m2-leer { margin: 0; color: var(--schrift-3); font-weight: 600; }
+.m2-andere, .m2-twist, .m2-twist .lobby-discussion-twist { display: grid; justify-items: center; gap: 16px; width: 100%; max-width: 900px; }
+.m2-twist .lobby-twist-btn svg { width: 15px; height: 15px; }
+.m2-twist .lobby-twist-reveal-box { width: 100%; max-width: 560px; padding: 14px 18px 16px; border-radius: 13px; background: var(--papier); color: var(--schrift); box-shadow: 0 3px 0 var(--papier-kante); }
+.m2-twist .lobby-twist-reveal-box p { margin: 6px 0 0; font-weight: 700; font-size: 17px; line-height: 1.3; }
+
+html[data-animations="off"] .m2-aufloesung, html[data-animations="off"] .m2-aufloesung *,
+html[data-animations="off"] .m2-buehne, html[data-animations="off"] .m2-buehne * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .m2-aufloesung, .m2-aufloesung *, .m2-buehne, .m2-buehne * { animation: none !important; }
+}
+@media (max-width: 899px) {
+  .m2-buehne > .m2-folge { max-width: 420px; }
+  .m2-plaedoyers > .m2-plaedoyer:last-child:nth-child(odd) { width: 100%; }
+}

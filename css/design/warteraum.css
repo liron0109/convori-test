@@ -1,0 +1,165 @@
+/* ==========================================================================
+   IMPULS · Warteraum = Lobby-Szene des Mockups
+   Aufbau und Teile (.raumkopf, .einladung, .aufbau, .sets, .arten, .einsatz,
+   .startzeile, .tischrunde, .platz) stehen unverändert in szenen.css.
+   Hier nur, was die App dafür braucht: das Raster der Shell im Warteraum
+   (drei Regionen statt einem .raum) und die App-Ergänzungen.
+   ========================================================================== */
+
+/* ---------- Raster: Raumkopf über allem, darunter Einladung | Aufbau | Tischrunde ----------
+   Die Shell hat drei Regionen (rules, main, side). Der Raumkopf steckt in „main“;
+   damit er wie im Mockup über alle Spalten läuft, lösen sich „main“ und .lobby-room
+   im Raster auf (display: contents). */
+.lobby-shell[data-lobby-status='waiting'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'kopf'
+    'rules'
+    'main'
+    'side';
+  gap: 26px clamp(18px, 2.4vw, 34px);
+  max-width: 1560px;
+  margin-inline: auto;
+}
+
+.lobby-shell[data-lobby-status='waiting'] > .lobby-shell__main,
+.lobby-shell[data-lobby-status='waiting'] .lobby-room {
+  display: contents;
+}
+
+.lobby-shell[data-lobby-status='waiting'] .lobby-room-header {
+  grid-area: kopf;
+  padding-bottom: 0;
+}
+
+.lobby-shell[data-lobby-status='waiting'] .aufbau {
+  grid-area: main;
+}
+
+.lobby-shell[data-lobby-status='waiting'] > .lobby-shell__rules,
+.lobby-shell[data-lobby-status='waiting'] > .lobby-shell__side {
+  display: block;
+  position: static;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.lobby-shell[data-lobby-status='waiting'] > .lobby-shell__rules {
+  grid-area: rules;
+}
+
+.lobby-shell[data-lobby-status='waiting'] > .lobby-shell__side {
+  grid-area: side;
+}
+
+/* Im Warteraum liegen Einladung und Tischrunde immer offen, die Umschalter entfallen. */
+.lobby-shell[data-lobby-status='waiting'] .lobby-shell__tabs {
+  display: none;
+}
+
+.lobby-shell[data-lobby-status='waiting'] .lobby-shell__ranking {
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .lobby-shell[data-lobby-status='waiting'] {
+    grid-template-columns: 210px minmax(0, 1fr) 300px;
+    grid-template-areas:
+      'kopf kopf kopf'
+      'rules main side';
+    row-gap: 26px;
+  }
+
+  .lobby-shell[data-lobby-status='waiting'] > .lobby-shell__rules,
+  .lobby-shell[data-lobby-status='waiting'] > .lobby-shell__side {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+@media (min-width: 1240px) {
+  .lobby-shell[data-lobby-status='waiting'] {
+    grid-template-columns: 252px minmax(0, 1fr) 340px;
+  }
+}
+
+/* ---------- Raumkopf ---------- */
+.raumkopf .lobby-room-title {
+  margin: 0;
+}
+
+.lobby-connection-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--schrift-2);
+}
+
+.lobby-connection-notice::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--minus);
+}
+
+/* ---------- Einladung ---------- */
+.lobby-share-card.einladung {
+  position: static; /* klebt über die Region */
+}
+
+.einladung .lobby-qr-frame.karte {
+  width: 100%;
+}
+
+.einladung .qr {
+  color: #15162b;
+  --qr-light: #fffdf5;
+}
+
+.einladung h3 {
+  margin: 0;
+}
+
+.einladung__hinten .knopf {
+  font-size: 4.6cqw;
+}
+
+@media (max-width: 899px) {
+  .einladung .lobby-qr-frame.karte {
+    max-width: 250px;
+  }
+}
+
+/* ---------- Aufbau ---------- */
+.aufbau__block > header .abschnitt-titel {
+  margin: 0;
+}
+
+.aufbau__block > header p {
+  margin: 0;
+}
+
+.aufbau__block > header .aufbau__alle {
+  margin-left: auto;
+}
+
+.aufbau__block .arten {
+  margin-bottom: 16px;
+}
+
+.aufbau__block .lobby-player-limit-banner {
+  margin-bottom: 16px;
+}
+
+/* ---------- Startzeile ---------- */
+.startzeile .lobby-footer-summary {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+}

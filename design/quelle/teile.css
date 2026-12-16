@@ -1,0 +1,529 @@
+/* ==========================================================================
+   IMPULS · Spielteile
+   ========================================================================== */
+
+/* ---------- Die Karte ----------
+   Hochformat 5:7 wie jede Spielkarte. Eckindex (Nummer über Kartenfarbe),
+   unten rechts gespiegelt. Vorderseite = Inhalt, sonst nichts.
+   Alle Maße hängen an der Kartenbreite (cqw) – die Karte skaliert als Ganzes. */
+.karte {
+  --fk: color-mix(in oklab, var(--f) 68%, #000);
+  position: relative; width: 100%; aspect-ratio: 5 / 7;
+  container-type: inline-size; perspective: 1400px; z-index: 1;
+}
+.karte[data-farbe="finale"] { --fk: var(--gegen-kante); }
+.karte__dreh { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .75s var(--weich); }
+.karte.ist-verdeckt .karte__dreh { transform: rotateY(180deg); }
+.karte__blatt {
+  position: absolute; inset: 0; border-radius: 5.2cqw; overflow: hidden;
+  background: var(--f); color: var(--auf);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 1cqw 0 var(--fk), 0 5.5cqw 7cqw -3.2cqw rgb(var(--schatten) / .5);
+}
+.karte__blatt::before {
+  content: ""; position: absolute; inset: 2.7cqw; z-index: 3; pointer-events: none;
+  border: .42cqw solid currentColor; border-radius: 3.1cqw; opacity: .24;
+}
+.karte__blatt::after {
+  /* Druckkorn */
+  content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)' opacity='.3'/%3E%3C/svg%3E");
+}
+.karte__rueck { transform: rotateY(180deg); background: var(--zinnober); color: var(--creme); --fk: color-mix(in oklab, var(--zinnober) 64%, #000); }
+.karte__rueck svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.karte__index {
+  position: absolute; z-index: 4; left: 6cqw; top: 5.6cqw;
+  display: grid; justify-items: center; gap: 1cqw;
+  font-weight: 900; font-stretch: 104%; font-size: 4.7cqw; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.karte__index .z { width: 6.2cqw; height: 6.2cqw; }
+.karte__index--unten { left: auto; top: auto; right: 6cqw; bottom: 5.6cqw; rotate: 180deg; }
+.karte__titel {
+  position: absolute; z-index: 4; left: 17cqw; right: 17cqw; top: 7.1cqw; text-align: center;
+  font-weight: 800; font-stretch: 120%; font-size: 3.05cqw; letter-spacing: .13em; text-transform: uppercase; line-height: 1.15;
+}
+.karte__stimmung {
+  position: absolute; z-index: 4; right: 6cqw; top: 6.4cqw; writing-mode: vertical-rl;
+  font-weight: 700; font-stretch: 104%; font-size: 2.7cqw; letter-spacing: .1em; text-transform: uppercase; opacity: .6;
+}
+
+/* Allgemeine Vorderseite */
+.kf {
+  position: absolute; inset: 19cqw 9cqw 17.5cqw; z-index: 2;
+  display: flex; flex-direction: column; justify-content: center; gap: 5.5cqw;
+}
+.kf__text {
+  font-weight: 800; font-stretch: 80%; line-height: 1.03; letter-spacing: -.008em;
+  text-wrap: balance; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto;
+}
+.t-xl { font-size: 13.4cqw; font-stretch: 88%; font-weight: 900; line-height: .96; letter-spacing: -.02em; }
+.t-l { font-size: 9.6cqw; line-height: 1; }
+.t-m { font-size: 7.7cqw; }
+.t-s { font-size: 6.4cqw; hyphens: manual; -webkit-hyphens: manual; }
+.t-xs { font-size: 5.05cqw; font-weight: 650; font-stretch: 88%; line-height: 1.13; text-wrap: pretty; hyphens: manual; -webkit-hyphens: manual; }
+.kf__fuss { display: grid; gap: 2.4cqw; }
+.kf__klein { font-weight: 700; font-stretch: 104%; font-size: 3.2cqw; letter-spacing: .07em; text-transform: uppercase; opacity: .72; }
+.luecke {
+  display: inline-block; padding: 0 1.6cqw .4cqw; border-bottom: .7cqw dashed currentColor;
+  font-family: var(--hand); font-weight: 700; font-stretch: 100%; letter-spacing: 0;
+}
+
+/* Entweder-oder: eine Karte, zwei Hälften. Rot oder Schwarz. */
+.eo { position: absolute; inset: 0; --schraeg: 4.5%; }
+.eo__h {
+  position: absolute; left: 0; right: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 2.6cqw;
+  padding: 0 10cqw; text-align: left; cursor: inherit; transition: opacity .35s, filter .35s;
+}
+.eo__a { top: 17cqw; bottom: calc(100% - var(--teil) + 9cqw); }
+.eo__b { top: calc(var(--teil) + 10cqw); bottom: 16cqw; color: var(--gegen-auf); }
+.eo__grund {
+  position: absolute; inset: 0; z-index: 1; background: var(--gegen);
+  clip-path: polygon(0 calc(var(--teil) + var(--schraeg)), 100% calc(var(--teil) - var(--schraeg)), 100% 100%, 0 100%);
+}
+.eo__grund::before {
+  content: ""; position: absolute; inset: 2.7cqw; border: .42cqw solid var(--gegen-auf); border-radius: 3.1cqw; opacity: .26;
+}
+.eo__marke {
+  display: inline-grid; place-items: center; width: 7.4cqw; height: 7.4cqw; border-radius: 50%;
+  border: .55cqw solid currentColor; font-weight: 900; font-stretch: 110%; font-size: 3.9cqw; line-height: 1;
+}
+.eo__text { font-weight: 800; font-stretch: 80%; line-height: 1.03; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.eo__oder {
+  position: absolute; z-index: 5; left: 50%; top: var(--teil); translate: -50% -50%; rotate: -8deg;
+  display: grid; place-items: center; width: 17.5cqw; height: 17.5cqw; border-radius: 50%;
+  background: var(--creme); color: var(--tinte);
+  font-weight: 900; font-stretch: 122%; font-size: 3.5cqw; letter-spacing: .06em; text-transform: uppercase;
+  box-shadow: 0 1cqw 0 #cfc5ad, 0 3cqw 3cqw -1.2cqw rgba(0, 0, 0, .5);
+}
+.karte[data-modus="entweder_oder"] .karte__index--unten { color: var(--gegen-auf); }
+.karte { transition: --teil .9s var(--feder); }
+/* wählbar */
+.karte.ist-wahl .eo__h { cursor: pointer; }
+.karte.ist-wahl .eo__h:hover .eo__marke { background: currentColor; }
+.karte.ist-wahl .eo__h:hover .eo__marke > span { color: var(--f); }
+.karte.ist-wahl .eo__b:hover .eo__marke > span { color: var(--gegen); }
+.karte[data-wahl="a"] .eo__b, .karte[data-wahl="b"] .eo__a { opacity: .38; }
+.karte[data-wahl="a"] .eo__a .eo__marke, .karte[data-wahl="b"] .eo__b .eo__marke { background: currentColor; }
+.karte[data-wahl="a"] .eo__a .eo__marke > span { color: var(--f); }
+.karte[data-wahl="b"] .eo__b .eo__marke > span { color: var(--gegen); }
+/* aufgelöst: Die Trennlinie zeigt das Stimmenverhältnis. */
+.eo__zahl {
+  display: none; font-weight: 900; font-stretch: 125%; font-size: 21cqw; line-height: .8; letter-spacing: -.05em;
+}
+.eo__lager { display: none; flex-wrap: wrap; gap: 1.6cqw; min-height: 9cqw; }
+.eo__lager .stein { --g: 8.6cqw; animation: plopp .45s var(--feder) both; }
+.karte[data-phase="auf"] .eo__h { opacity: 1; gap: 2.4cqw; }
+.karte[data-phase="auf"] .eo__zahl { display: block; }
+.karte[data-phase="auf"] .eo__lager { display: flex; }
+.karte[data-phase="auf"] .eo__marke { display: none; }
+.karte[data-phase="auf"] .eo__text { font-size: 4.2cqw !important; font-weight: 700; font-stretch: 92%; opacity: .85; line-height: 1.12; hyphens: manual; -webkit-hyphens: manual; }
+.karte[data-phase="auf"] .eo__kopf { display: flex; align-items: flex-end; gap: 4cqw; }
+
+/* Fuß-Bausteine der einzelnen Modi */
+.medaillen { display: grid; gap: 2.2cqw; }
+.medaillen li { display: flex; align-items: center; gap: 3cqw; }
+.medaillen li::after { content: ""; flex: 1; border-bottom: .6cqw dotted currentColor; opacity: .45; translate: 0 2cqw; }
+.medaille {
+  display: grid; place-items: center; width: 8.4cqw; height: 8.4cqw; border-radius: 50%; flex: none;
+  font-weight: 900; font-stretch: 110%; font-size: 4.4cqw; color: var(--tinte);
+  background: var(--m); box-shadow: 0 .7cqw 0 color-mix(in oklab, var(--m) 62%, #000);
+}
+.urteile { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6cqw; }
+.urteil {
+  padding: 3cqw 2.4cqw; border-radius: 2.6cqw; text-align: center;
+  font-weight: 900; font-stretch: 92%; font-size: 4.3cqw; line-height: 1.02; color: var(--creme);
+  background: var(--u); box-shadow: 0 .8cqw 0 color-mix(in oklab, var(--u) 60%, #000);
+}
+.urteil:first-child { rotate: -2deg; }
+.urteil:last-child { rotate: 1.5deg; }
+.skala { position: relative; height: 13cqw; }
+.skala__linie { position: absolute; left: 0; right: 0; top: 5cqw; height: 1.1cqw; border-radius: 9cqw; background: currentColor; opacity: .32; }
+.skala__kreis, .skala__raute { position: absolute; top: 5.55cqw; width: 6.2cqw; height: 6.2cqw; translate: -50% -50%; background: currentColor; }
+.skala__kreis { border-radius: 50%; left: 31%; }
+.skala__raute { left: 68%; rotate: 45deg; border-radius: .8cqw; width: 5.4cqw; height: 5.4cqw; }
+.skala__enden { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-weight: 800; font-stretch: 100%; font-size: 3.4cqw; }
+.noten { display: flex; gap: 2.2cqw; align-items: center; }
+.noten span {
+  display: grid; place-items: center; width: 8.6cqw; height: 8.6cqw; border-radius: 50%; border: .55cqw solid currentColor;
+  font-weight: 900; font-size: 4.3cqw;
+}
+.noten span:last-child { background: currentColor; }
+.noten span:last-child i { font-style: normal; color: var(--f); }
+.lager3 { display: grid; gap: 1.8cqw; }
+.lager3 li {
+  display: flex; align-items: center; gap: 2.6cqw; padding: 2.2cqw 3.4cqw; border-radius: 9cqw;
+  border: .55cqw solid currentColor; font-weight: 800; font-stretch: 104%; font-size: 3.8cqw; line-height: 1;
+}
+.lager3 .z { width: 3.6cqw; height: 3.6cqw; }
+.pool { display: flex; flex-wrap: wrap; gap: 1.6cqw; }
+.pool span { padding: 1.5cqw 2.8cqw; border-radius: 9cqw; background: rgba(21, 22, 43, .12); font-weight: 700; font-size: 3.5cqw; line-height: 1; }
+.schreiblinie { position: relative; height: 12cqw; border-bottom: .6cqw solid currentColor; }
+.schreiblinie::before { content: "…"; position: absolute; left: 1cqw; bottom: -1cqw; font-family: var(--hand); font-weight: 700; font-size: 11cqw; opacity: .5; }
+.zehner { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1cqw; }
+.zehner span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: rgba(21, 22, 43, .13); font-weight: 900; font-size: 3.1cqw; }
+.zehner span:nth-child(7) { background: currentColor; }
+.zehner span:nth-child(7) i { font-style: normal; color: var(--f); }
+.zehner__enden { display: flex; justify-content: space-between; gap: 4cqw; font-weight: 800; font-size: 3.3cqw; line-height: 1.1; }
+.zehner__enden span:last-child { text-align: right; }
+
+/* ---------- Plättchen und Code ----------
+   Ein Lobby-Code besteht aus sechs Plättchen. Zum Eintippen liegen sie in einer Leiste (.beitritt),
+   zum Vorzeigen stehen sie frei (.code). */
+.beitritt {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 12px; border-radius: 18px;
+  background: var(--papier); box-shadow: 0 6px 0 var(--papier-kante), 0 16px 16px -9px rgb(var(--schatten) / .38);
+}
+.beitritt__feld { position: relative; display: flex; gap: 4px; }
+.beitritt__feld input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: text; }
+.plaettchen {
+  display: grid; place-items: center; width: 30px; height: 40px; border-radius: 8px;
+  background: var(--tisch); box-shadow: inset 0 2px 0 rgb(var(--schatten) / .15);
+  font-weight: 900; font-stretch: 108%; font-size: 19px; line-height: 1; text-transform: uppercase;
+}
+.plaettchen:nth-child(4) { margin-left: 7px; }
+.plaettchen.ist-voll { background: var(--sonne); color: var(--tinte); box-shadow: 0 3px 0 color-mix(in oklab, var(--sonne) 64%, #000); translate: 0 -2px; animation: plopp .3s var(--feder); }
+.beitritt__feld:focus-within .plaettchen.ist-dran { box-shadow: inset 0 0 0 2.5px var(--kobalt); }
+/* Einladung zum Tippen: Im nächsten freien Plättchen blinkt eine Schreibmarke. Solange das Feld leer ist
+   und niemand drin steht, läuft alle paar Sekunden eine kleine Welle durch die sechs Plättchen – jedes
+   hebt sich kurz und zeigt schon mal die Farbe, die es mit Buchstabe hätte. */
+.beitritt__feld .plaettchen { position: relative; }
+.beitritt__feld .plaettchen.ist-dran::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 2.5px; height: 19px; margin: -9.5px 0 0 -1.25px; border-radius: 2px;
+  background: var(--schrift-2); animation: schreibmarke 1.1s steps(1) infinite;
+}
+.beitritt__feld:focus-within .plaettchen.ist-dran::after { background: var(--kobalt); }
+@keyframes schreibmarke { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.beitritt__feld:not(:focus-within):not(:has(.ist-voll)) .plaettchen { animation: lockt 5.2s calc(1.8s + var(--i) * .085s) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .beitritt__feld .plaettchen, .beitritt__feld .plaettchen.ist-dran::after { animation: none !important; }
+}
+@keyframes lockt {
+  0%, 11%, 100% { translate: 0 0; background: var(--tisch); }
+  4.5% { translate: 0 -4px; background: color-mix(in oklab, var(--sonne) 55%, var(--tisch)); }
+}
+.beitritt .knopf { --kh: 4px; }
+.code { display: flex; align-items: center; gap: 4px; }
+.code .plaettchen { background: var(--papier); box-shadow: 0 3px 0 var(--papier-kante); width: 32px; height: 42px; font-size: 21px; }
+.code .plaettchen:nth-child(4) { margin-left: 8px; }
+
+/* Kartenplatz + Zuglasche für den Diskussions-Twist */
+.kartenplatz { position: relative; margin-bottom: 42px; transition: margin-bottom .5s var(--weich); }
+.lasche {
+  position: absolute; left: 9%; right: 9%; top: 100%; margin-top: -26px; z-index: 0;
+  display: grid; gap: 10px; padding: 36px 16px 10px; border-radius: 0 0 14px 14px; text-align: left;
+  background: var(--papier); color: var(--schrift);
+  box-shadow: 0 4px 0 var(--papier-kante), 0 14px 16px -10px rgb(var(--schatten) / .45);
+  translate: 0 calc(-100% + 62px); transition: translate .5s var(--feder);
+}
+.lasche:hover { translate: 0 calc(-100% + 68px); }
+.lasche[aria-expanded="true"] { translate: 0 0; }
+.lasche__text { font-size: 14.5px; font-weight: 600; line-height: 1.32; }
+.lasche__griff { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--schrift-2); }
+.lasche__griff .z { transition: rotate .3s; font-size: 12px; }
+.lasche[aria-expanded="true"] .lasche__griff .z { rotate: 180deg; }
+
+/* Kartenstapel im Schachteleinsatz */
+.stapel {
+  --k1: color-mix(in oklab, var(--f) 66%, #000); --k2: color-mix(in oklab, var(--f) 84%, #000);
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 4px; text-align: left;
+  aspect-ratio: 5 / 6; padding: 11px 12px 12px; border-radius: 13px;
+  background: var(--f); color: var(--auf);
+  box-shadow: 0 1.5px 0 var(--k1), 0 3px 0 var(--k2), 0 4.5px 0 var(--k1), 0 6px 0 var(--k2), 0 7.5px 0 var(--k1),
+    0 17px 16px -9px rgb(var(--schatten) / .5);
+  transition: translate .3s var(--feder), rotate .3s var(--feder), box-shadow .3s;
+}
+.stapel::before { content: ""; position: absolute; inset: 5px; border: 1.5px solid currentColor; border-radius: 9px; opacity: .22; pointer-events: none; }
+.stapel:hover { translate: 0 -5px; rotate: -1.2deg; }
+.stapel__zahl { font-weight: 900; font-stretch: 104%; font-size: 12px; line-height: 1; opacity: .8; font-variant-numeric: tabular-nums; }
+.stapel .z { place-self: center; width: 58%; height: auto; aspect-ratio: 1; }
+.stapel__name { font-weight: 900; font-stretch: 86%; font-size: 15px; line-height: 1; letter-spacing: -.005em; text-wrap: balance; }
+.stapel[aria-pressed="true"] {
+  translate: 0 -13px; rotate: -2deg;
+  box-shadow: 0 1.5px 0 var(--k1), 0 3px 0 var(--k2), 0 4.5px 0 var(--k1), 0 6px 0 var(--k2), 0 7.5px 0 var(--k1),
+    0 30px 22px -12px rgb(var(--schatten) / .55);
+}
+.stapel[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 50%; top: -17px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
+  background: var(--zinnober); animation: wippen 1s ease-in-out infinite;
+}
+/* abgewählt (Lobby): Karte liegt verdeckt */
+.stapel.ist-raus { --f: var(--tisch-tief); --auf: var(--schrift-3); box-shadow: inset 0 2px 0 rgb(var(--schatten) / .14); translate: 0 5px; }
+.stapel.ist-raus:hover { rotate: 0deg; translate: 0 3px; }
+.stapel.ist-raus .z { opacity: .5; }
+.stapel.ist-raus::before { border-style: dashed; }
+
+/* ---------- Die Anleitung (links) ---------- */
+.anleitung {
+  position: relative; background: var(--papier); color: var(--schrift); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 4px 0 var(--papier-kante), 0 20px 26px -18px rgb(var(--schatten) / .5);
+  width: 64px; transition: width .5s var(--weich);
+}
+.anleitung[data-offen="true"] { width: 316px; }
+.anleitung__ruecken {
+  position: absolute; inset: 0 auto 0 0; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 0;
+  transition: opacity .25s;
+}
+.anleitung[data-offen="true"] .anleitung__ruecken { opacity: 0; pointer-events: none; }
+.anleitung__ruecken .hochkant { writing-mode: vertical-rl; rotate: 180deg; margin: 6px 0; color: var(--schrift-2); }
+.anleitung__farbe {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 22px;
+  background: var(--f); color: var(--auf); box-shadow: 0 3px 0 color-mix(in oklab, var(--f) 64%, #000);
+}
+.anleitung__blatt {
+  width: 316px; min-height: 420px; padding: 18px 20px 20px; opacity: 0; pointer-events: none;
+  transform-origin: 0 50%; transform: perspective(900px) rotateY(-28deg); transition: opacity .3s, transform .55s var(--weich);
+}
+.anleitung[data-offen="true"] .anleitung__blatt { opacity: 1; pointer-events: auto; transform: perspective(900px) rotateY(0); }
+/* Falz */
+.anleitung__blatt::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 54%; height: 2px;
+  background: linear-gradient(rgb(var(--schatten) / .07), rgba(255, 255, 255, .25)); pointer-events: none;
+}
+.anleitung__kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.anleitung__kopf h2 { font-weight: 900; font-stretch: 100%; font-size: 21px; line-height: 1; letter-spacing: -.015em; }
+.anleitung__kopf .etikett { color: var(--schrift-3); margin-bottom: 4px; }
+.anleitung__zu { margin-left: auto; }
+.regel + .regel { margin-top: 15px; padding-top: 14px; border-top: 1.5px dashed var(--linie); }
+.regel h3 { margin-bottom: 7px; color: var(--schrift-2); }
+.regel p { font-size: 14px; line-height: 1.4; font-weight: 500; }
+.regel ol { display: grid; gap: 7px; counter-reset: schritt; }
+.regel ol li { position: relative; padding-left: 30px; font-size: 14px; line-height: 1.34; font-weight: 500; counter-increment: schritt; }
+.regel ol li::before {
+  content: counter(schritt); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--f); color: var(--auf); font-weight: 900; font-size: 12px;
+}
+.regel__punkte { display: grid; gap: 7px; }
+.regel__punkte li { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 10px; font-size: 14px; line-height: 1.25; font-weight: 500; }
+.regel__punkte .chip { justify-self: start; }
+.regel--kasten { margin-top: 15px; padding: 11px 13px; border: 1.5px dashed var(--linie); border-radius: 12px; }
+.regel--kasten + .regel { border-top: 0; }
+.anleitung__fuss { margin-top: 18px; display: grid; gap: 10px; }
+.zeitwahl { display: none; gap: 5px; flex-wrap: wrap; }
+.zeitwahl.ist-da { display: flex; }
+.zeitwahl .wahl { padding: 7px 10px; font-size: 12.5px; }
+.zeitwahl + small { display: none; font-size: 12px; color: var(--schrift-3); font-weight: 600; }
+.zeitwahl.ist-da + small { display: block; }
+
+/* ---------- Der Punktestand (rechts) ----------
+   Rangliste und Zählleiste in einem: Jeder Stein fährt auf seiner Bahn. */
+.wertung {
+  background: var(--papier); color: var(--schrift); border-radius: 20px; padding: 16px 12px 12px;
+  box-shadow: 0 5px 0 var(--papier-kante), 0 24px 30px -20px rgb(var(--schatten) / .55);
+}
+.wertung__kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 8px 12px; }
+.wertung__kopf h2 { font-weight: 900; font-stretch: 125%; font-size: 19px; line-height: 1; letter-spacing: -.03em; }
+.wertung__kopf span { color: var(--schrift-3); }
+.rang { position: relative; display: grid; }
+.rang__zeile {
+  position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "platz name rechts" "platz bahn bahn";
+  column-gap: 10px; row-gap: 9px; align-items: center; padding: 11px 8px 15px; border-radius: 13px;
+}
+/* Wer führt, trägt Krone: Die Zeile bekommt dafür etwas Kopffreiheit. */
+.rang__zeile[data-platz="1"] { row-gap: 23px; }
+.rang__zeile + .rang__zeile::before { content: ""; position: absolute; left: 8px; right: 8px; top: 0; border-top: 1.5px dashed var(--linie); }
+.rang__zeile.ist-du { background: var(--papier-2); }
+.rang__zeile.ist-du::before, .rang__zeile.ist-du + .rang__zeile::before { display: none; }
+.rang__platz { grid-area: platz; align-self: start; padding-top: 1px; text-align: center; font-weight: 900; font-stretch: 112%; font-size: 23px; line-height: 1; color: var(--schrift-3); font-variant-numeric: tabular-nums; }
+.rang__zeile[data-platz="1"] .rang__platz { color: var(--schrift); }
+.rang__name { grid-area: name; display: flex; align-items: baseline; gap: 7px; min-width: 0; font-family: var(--hand); font-weight: 700; font-size: 20px; line-height: 1; font-variation-settings: "BNCE" 10, "INFM" 28; white-space: nowrap; }
+.rang__name em { font-family: var(--druck); font-style: normal; font-weight: 800; font-stretch: 112%; font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; padding: 2.5px 6px; border-radius: 99px; background: var(--gegen); color: var(--gegen-auf); translate: 0 -2px; }
+.rang__rechts { grid-area: rechts; display: flex; align-items: center; gap: 6px; }
+.rang__punkte { min-width: 1.25em; text-align: right; font-weight: 900; font-stretch: 108%; font-size: 25px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.rang__delta { width: 36px; display: grid; justify-items: center; }
+.rang__delta .chip { min-width: 34px; }
+.rang__pfeil { width: 15px; height: 15px; display: grid; place-items: center; font-size: 15px; }
+.rang__pfeil.hoch { color: var(--plus); }
+.rang__pfeil.runter { color: var(--minus); }
+.rang__pfeil .z { animation: plopp .4s var(--feder) both; }
+.rang__bahn { grid-area: bahn; position: relative; height: 9px; margin-right: 13px; border-radius: 99px; background: var(--tisch-tief); box-shadow: inset 0 1.5px 0 rgb(var(--schatten) / .16); }
+[data-ausgabe="nacht"] .rang__bahn { background: var(--papier-kante); }
+.rang__bahn::before {
+  content: ""; position: absolute; inset: 0 0 0 0; border-radius: 99px;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--tick) - 1.5px), var(--linie) calc(var(--tick) - 1.5px) var(--tick));
+}
+.rang__fuell { position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: 99px; background: var(--c); opacity: .55; transition: width .9s var(--weich); }
+.rang__bahn .stein { --g: 26px; position: absolute; top: 50%; left: var(--p); margin: -14.5px 0 0 -13px; transition: left .9s var(--feder); }
+.krone {
+  position: absolute; z-index: 2; left: 50%; bottom: 82%; width: 78%; margin-left: -39%; rotate: -13deg; translate: -14% 0;
+  color: var(--gold); filter: drop-shadow(0 1.5px 0 color-mix(in oklab, var(--gold) 56%, #000));
+  animation: krone-auf .5s var(--feder) both;
+}
+.krone .z { width: 100%; height: auto; display: block; }
+@keyframes krone-auf { from { translate: -14% -14px; opacity: 0; rotate: 20deg; } to { translate: -14% 0; opacity: 1; rotate: -13deg; } }
+.rang__zeile.hebt { z-index: 3; }
+.rang__zeile.hebt .rang__punkte { animation: zahl-puls .5s var(--feder); }
+@keyframes zahl-puls { 40% { scale: 1.3; } }
+
+/* Umschalter Punkte | Regeln (mittlere Breite) */
+.seitenreiter { display: none; gap: 6px; }
+.seitenreiter .wahl { flex: 1; justify-content: center; }
+
+/* ---------- Die Sitze: wer hat schon verdeckt gelegt? ---------- */
+.sitze { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 16px 4px; width: 100%; }
+.sitz { position: relative; display: grid; justify-items: center; gap: 7px; min-width: 0; }
+.sitz__slot {
+  position: relative; width: 44px; aspect-ratio: 5 / 7; border-radius: 7px; perspective: 500px;
+  box-shadow: inset 0 0 0 2px var(--linie);
+}
+.sitz__slot::before {
+  content: "···"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--schrift-3);
+  font-weight: 900; letter-spacing: 2px; animation: wippen 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.23s);
+}
+.sitz.ist-drin .sitz__slot { box-shadow: none; }
+.sitz.ist-drin .sitz__slot::before { display: none; }
+.minikarte { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s var(--weich); display: none; }
+.sitz.ist-drin .minikarte { display: block; animation: karte-fallen .45s var(--feder) backwards; }
+/* Nur ein Startbild: Nach der Landung darf nichts mehr am Element hängen, sonst kippt die 3D-Drehung flach. */
+@keyframes karte-fallen { from { translate: 0 -38px; rotate: -14deg; scale: 1.25; } }
+.minikarte > * { position: absolute; inset: 0; border-radius: 7px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; overflow: hidden; }
+.minikarte__rueck { background: var(--zinnober); box-shadow: 0 2.5px 0 color-mix(in oklab, var(--zinnober) 64%, #000), 0 8px 8px -5px rgb(var(--schatten) / .5); }
+.minikarte__rueck::before { content: ""; position: absolute; inset: 3px; border: 1.5px solid rgba(251, 246, 234, .55); border-radius: 4.5px; }
+.minikarte__rueck::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--creme); box-shadow: 0 0 0 4px var(--zinnober), 0 0 0 5.5px rgba(251, 246, 234, .6), 0 0 0 10px var(--zinnober), 0 0 0 11.5px rgba(251, 246, 234, .4); }
+.minikarte__vorn { transform: rotateY(180deg); background: var(--mf); color: var(--ma); box-shadow: 0 2.5px 0 var(--mk), 0 8px 8px -5px rgb(var(--schatten) / .5); align-content: center; gap: 1px; }
+.minikarte__vorn b { font-weight: 900; font-stretch: 112%; font-size: 19px; line-height: 1; }
+.minikarte__vorn small { font-weight: 800; font-size: 11px; line-height: 1; opacity: .8; }
+.sitz.ist-offen .minikarte { transform: rotateY(180deg); }
+.sitz[data-wahl="a"] { --mf: var(--zinnober); --ma: var(--tinte); --mk: color-mix(in oklab, var(--zinnober) 64%, #000); }
+.sitz[data-wahl="b"] { --mf: var(--gegen); --ma: var(--gegen-auf); --mk: var(--gegen-kante); }
+.sitz[data-wahl="x"] { --mf: var(--tisch-tief); --ma: var(--schrift-3); --mk: var(--papier-kante); }
+.sitz .stein { --g: 30px; margin-top: -16px; z-index: 2; }
+.sitz__name { font-family: var(--hand); font-weight: 600; font-size: 14.5px; line-height: 1; white-space: nowrap; padding: 1px 3px 2px; border-radius: 4px; }
+.sitz.ist-du .sitz__name { box-shadow: 0 3px 0 var(--sonne); border-radius: 0; }
+.sitz__plus { position: absolute; top: -13px; left: 50%; translate: -50% 0; z-index: 4; animation: plopp .45s var(--feder) both; }
+
+/* ---------- Dein Zug (Tableau) ---------- */
+.tableau {
+  --tf: var(--papier); --ta: var(--schrift); --tk: var(--papier-kante);
+  position: relative; width: 100%; padding: 20px 20px 22px; border-radius: 20px;
+  background: var(--tf); color: var(--ta);
+  box-shadow: 0 5px 0 var(--tk), 0 22px 26px -18px rgb(var(--schatten) / .55);
+  transition: background .35s, color .35s, box-shadow .35s;
+}
+.tableau[data-wahl="a"] { --tf: var(--zinnober); --ta: var(--tinte); --tk: color-mix(in oklab, var(--zinnober) 64%, #000); }
+.tableau[data-wahl="b"] { --tf: var(--gegen); --ta: var(--gegen-auf); --tk: var(--gegen-kante); }
+.tableau__fahne {
+  position: absolute; left: 20px; top: -13px; padding: 5px 10px 6px; border-radius: 8px; rotate: -3deg;
+  background: var(--sonne); color: var(--tinte); box-shadow: 0 3px 0 color-mix(in oklab, var(--sonne) 64%, #000);
+}
+.tableau h3 { margin-top: 8px; font-weight: 900; font-stretch: 96%; font-size: 23px; line-height: 1.06; letter-spacing: -.012em; text-wrap: balance; }
+.tableau h3 .nw { white-space: nowrap; }
+.tableau h3 b { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%; border: 2.5px solid currentColor; font-size: .78em; translate: 0 -.08em; }
+.tableau p { margin-top: 9px; font-size: 14.5px; font-weight: 600; line-height: 1.35; opacity: .82; }
+.zahlen { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 8px; margin-top: 16px; max-width: 320px; }
+.zahl {
+  display: grid; place-items: center; height: 50px; border-radius: 12px;
+  background: var(--creme); color: var(--tinte);
+  font-weight: 900; font-stretch: 108%; font-size: 22px; line-height: 1;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .28); transition: translate .14s var(--feder), box-shadow .14s, background .15s, color .15s;
+}
+.zahl:hover { translate: 0 -2px; box-shadow: 0 6px 0 rgba(0, 0, 0, .28); }
+.zahl[aria-pressed="true"] { translate: 0 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, .4); background: var(--sonne); }
+/* Nachts ist die B-Hälfte hell: Dann sind die Zahlenplättchen dunkel. */
+[data-ausgabe="nacht"] .tableau[data-wahl="b"] .zahl:not([aria-pressed="true"]) { background: var(--tinte); color: var(--creme); }
+.tableau__los { margin-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tableau__los small { font-size: 12.5px; font-weight: 700; opacity: .75; }
+.tableau[data-wahl="a"] .knopf--tinte { --kf: var(--tinte); --ka: var(--creme); --kk: #000007; }
+.tableau[data-wahl="b"] .knopf--tinte { --kf: var(--zinnober); --ka: var(--tinte); --kk: color-mix(in oklab, var(--zinnober) 64%, #000); }
+.tableau__gross, .tableau p.tableau__gross { opacity: 1; font-weight: 900; font-stretch: 125%; font-size: clamp(34px, 4vw, 54px); line-height: .9; letter-spacing: -.045em; margin-top: 8px; }
+.tableau__zeile { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-weight: 700; font-size: 15px; line-height: 1.25; }
+.wartepunkte { display: inline-flex; gap: 5px; margin-top: 14px; }
+.wartepunkte i { width: 11px; height: 11px; border-radius: 50%; background: currentColor; opacity: .3; animation: wippen .9s ease-in-out infinite; }
+.wartepunkte i:nth-child(1) { background: var(--zinnober); opacity: 1; }
+.tableau[data-wahl="a"] .wartepunkte i:nth-child(1) { background: var(--creme); }
+.wartepunkte i:nth-child(2) { animation-delay: .12s; }
+.wartepunkte i:nth-child(3) { animation-delay: .24s; }
+.wartepunkte i:nth-child(4) { animation-delay: .36s; }
+
+/* Zeit: läuft als Linie um den Kartenrand. */
+.zeitrand { position: absolute; inset: 0; z-index: 7; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.zeitrand rect { fill: none; stroke: var(--creme); stroke-width: 5; stroke-linecap: round; }
+.zeitrand circle { fill: var(--creme); stroke: var(--tinte); stroke-width: 2.5; }
+.uhr {
+  position: absolute; z-index: 8; right: -14px; top: -16px; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%;
+  background: var(--creme); color: var(--tinte); rotate: 7deg;
+  font-weight: 900; font-stretch: 108%; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+  box-shadow: 0 4px 0 #cfc5ad, 0 12px 12px -6px rgb(var(--schatten) / .5);
+}
+.uhr small { position: absolute; bottom: 9px; font-size: 8.5px; font-weight: 800; letter-spacing: .1em; opacity: .55; }
+.uhr span { translate: 0 -3px; }
+.uhr.eilt { background: var(--zinnober); box-shadow: 0 4px 0 color-mix(in oklab, var(--zinnober) 64%, #000), 0 12px 12px -6px rgb(var(--schatten) / .5); animation: pulsschlag 1s var(--weich) infinite; }
+@keyframes pulsschlag { 0%, 100% { scale: 1; } 12% { scale: 1.16; } 28% { scale: .98; } 40% { scale: 1.08; } }
+
+/* ---------- Zettel: Was Spieler schreiben, ist handgeschrieben. ---------- */
+.zettel {
+  position: relative; display: grid; gap: 10px; align-content: space-between; padding: 14px 15px 11px; border-radius: 3px 3px 9px 9px;
+  background: var(--zettel); color: var(--stift);
+  box-shadow: 0 3px 0 #d9cfb8, 0 14px 14px -10px rgb(var(--schatten) / .5);
+  rotate: var(--dreh, 0deg);
+}
+.zettel::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 6px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--zettel) 50%) 0 0 / 10px 10px repeat-x,
+    linear-gradient(225deg, transparent 50%, var(--zettel) 50%) 0 0 / 10px 10px repeat-x;
+}
+.zettel__text { font-family: var(--hand); font-weight: 600; font-size: 20px; line-height: 1.14; font-variation-settings: "BNCE" var(--bnce, 14), "INFM" var(--infm, 34); text-wrap: balance; }
+.zettel__fuss { display: flex; align-items: center; gap: 7px; min-height: 26px; font-family: var(--druck); color: var(--tinte); font-size: 12.5px; font-weight: 700; }
+.zettel__fuss .stein { --g: 22px; }
+.zettel__fuss .chip { margin-left: 1px; }
+.zettel__opfer { margin-left: auto; display: flex; align-items: center; gap: 6px; color: rgba(21, 22, 43, .6); font-weight: 600; }
+.zettel__opfer .stein { --g: 19px; margin-left: -9px; }
+.zettel__opfer .stein:first-of-type { margin-left: 0; }
+.zettel--echt { padding: 20px 22px 14px; }
+.zettel--echt .zettel__text { font-size: clamp(25px, 2.6vw, 35px); line-height: 1.08; padding-right: 112px; }
+.zettel--echt mark { background: none; color: inherit; background-image: linear-gradient(transparent 58%, color-mix(in oklab, var(--limette) 85%, transparent) 58% 94%, transparent 94%); padding: 0 .12em; margin: 0 -.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.stempel {
+  position: absolute; right: 16px; top: 12px; z-index: 3; padding: 5px 13px 6px; rotate: -9deg;
+  border: 3.5px solid var(--sf, #0e8b59); border-radius: 9px; color: var(--sf, #0e8b59);
+  font-family: var(--druck); font-weight: 900; font-stretch: 125%; font-size: 22px; line-height: 1; letter-spacing: .04em;
+  mix-blend-mode: multiply; background: rgba(255, 255, 255, .25);
+}
+.stempel.knallt { animation: stempeln .5s cubic-bezier(.2, 1.2, .3, 1) both; }
+@keyframes stempeln { 0% { scale: 2.6; opacity: 0; rotate: -24deg; } 55% { scale: .92; opacity: 1; rotate: -7deg; } 100% { scale: 1; rotate: -9deg; } }
+.wackelt { animation: wackeln .45s; }
+@keyframes wackeln { 0%, 100% { translate: 0 0; } 20% { translate: -4px 2px; } 40% { translate: 4px -1px; } 60% { translate: -3px 1px; } 80% { translate: 2px 0; } }
+
+/* Gründe-Pillen und Rundenauswertung */
+.pille {
+  --pc: var(--himmel);
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 4px 4px 10px; border-radius: 99px;
+  background: color-mix(in oklab, var(--pc) 24%, var(--papier)); color: var(--schrift);
+  font-weight: 700; font-size: 12.5px; line-height: 1; white-space: nowrap;
+}
+.pille b { display: inline-grid; place-items: center; min-width: 27px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--pc); color: var(--tinte); font-weight: 900; font-size: 12px; }
+.pille--erkannt { --pc: var(--gruen); }
+.pille--getaeuscht { --pc: var(--violett); }
+.pille--getaeuscht b { color: var(--creme); }
+.pille--leer { background: transparent; color: var(--schrift-3); padding-left: 0; font-weight: 600; }
+.auswertung { display: grid; gap: 7px; width: 100%; }
+.auswertung__zeile {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 14px 8px 9px; border-radius: 13px;
+  background: var(--papier); box-shadow: 0 3px 0 var(--papier-kante);
+}
+.auswertung__wer { display: flex; align-items: center; gap: 9px; min-width: 0; font-family: var(--hand); font-weight: 700; font-size: 18px; line-height: 1; color: color-mix(in oklab, var(--c) 78%, var(--schrift)); }
+[data-ausgabe="nacht"] .auswertung__wer { color: color-mix(in oklab, var(--c) 70%, #fff); }
+.auswertung__wer .stein { --g: 26px; }
+.auswertung__gruende { display: flex; flex-wrap: wrap; gap: 6px; }
+.auswertung__summe { font-weight: 900; font-stretch: 108%; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.auswertung__summe.null { color: var(--schrift-3); }
+
+/* Rundenleiste: gespielte Modi offen, kommende verdeckt. */
+.rundenleiste { display: flex; align-items: center; gap: 14px; }
+.rundenleiste__karten { display: flex; align-items: flex-end; gap: 6px; }
+.rundenleiste__k {
+  position: relative; display: grid; place-items: center; width: 26px; height: 36px; border-radius: 5px; font-size: 14px;
+  background: var(--f); color: var(--auf); box-shadow: 0 2px 0 color-mix(in oklab, var(--f) 64%, #000);
+}
+.rundenleiste__k.war { opacity: .5; translate: 0 2px; }
+.rundenleiste__k.kommt { --f: var(--zinnober); }
+.rundenleiste__k.kommt::before { content: ""; position: absolute; inset: 2.5px; border: 1.2px solid rgba(251, 246, 234, .6); border-radius: 3px; }
+.rundenleiste__k.kommt::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--creme); }
+.rundenleiste__k.jetzt { translate: 0 -5px; width: 30px; height: 42px; font-size: 17px; }
+.rundenleiste__k.jetzt::after { content: ""; position: absolute; left: 50%; top: -12px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--zinnober); animation: wippen 1s ease-in-out infinite; }
+.rundenleiste__k.finale { --f: var(--gegen); --auf: var(--gegen-auf); margin-left: 6px; }
+.rundenleiste__text strong { display: block; font-weight: 900; font-stretch: 112%; font-size: 17px; line-height: 1.05; letter-spacing: -.015em; }
+.rundenleiste__text span { color: var(--schrift-3); }
+
+/* Fliegende Teile (Punkte-Chips auf dem Weg zum Punktestand) */
+.flieger { position: fixed; z-index: 150; left: 0; top: 0; pointer-events: none; }

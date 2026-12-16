@@ -1,0 +1,396 @@
+/* ==========================================================================
+   IMPULS · Paket „rahmen“ – Fundament
+   Tisch, Kopf (Wortmarke, Reiter, Ton, Münze, Einstellungen), mobile Leiste,
+   gemeinsame Spielteile (Spielsteine, Medaillen, Krone, Pokal) und „Animationen aus“.
+   Seite, Schrift und Tisch selbst kommen aus design/system/impuls.css
+   (body, body::before, .tisch); Farben aus css/tokens.css.
+   ========================================================================== */
+
+/* ---------- Kopf ----------
+   Systemteile: .kopf, .marke, .reiter/.reiter__tab, .tonknopf, .ausgabe.
+   Der Kopf scrollt mit (wie im Mockup) – kein klebender Balken. */
+.app-header {
+  position: relative;
+  z-index: 30;
+}
+
+.app-header .header-inner {
+  max-width: 900px;
+  padding-inline: 24px;
+}
+
+/* Ohne klebenden Kopf brauchen die Spalten der Lobby-Shell keinen Abstand mehr darunter. */
+.lobby-shell {
+  --lobby-shell-sticky-top: 16px;
+}
+
+/* Navigationssperre während einer Runde: app.js markiert die gesperrten Reiter mit .is-locked.
+   Daran hängt das Systemverhalten von body[data-im-spiel]: Reiter fahren ein, das Schloss erscheint.
+   Gesperrte Reiter bleiben klickbar, damit der Hinweis der App kommt. */
+.reiter:has(.is-locked) .reiter__tab {
+  translate: 0 -40px;
+}
+
+.reiter:has(.is-locked) .reiter__tab[aria-current='page'] {
+  translate: 0 -30px;
+}
+
+.reiter__tab.is-locked {
+  cursor: not-allowed;
+}
+
+.reiter:has(.is-locked) .reiter__schloss {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 27px 0 0 6px;
+  color: var(--schrift-3);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Spielkopf ----------
+   Im Mockup hängt das an body[data-im-spiel]; in der App am Zustand der Lobby-Shell.
+   Die Reiter fahren ein, in der Mitte steht „Lobby · Name · Code“, rechts „Zurück zur Lobby“. */
+body:has(.lobby-shell[data-lobby-status='playing']) .reiter__tab {
+  translate: 0 -40px;
+}
+
+body:has(.lobby-shell[data-lobby-status='playing']) .reiter__tab[aria-current='page'] {
+  translate: 0 -30px;
+}
+
+body:has(.lobby-shell[data-lobby-status='playing']) .kopf__lobby,
+body:has(.lobby-shell[data-lobby-status='finished']) .kopf__lobby {
+  display: flex;
+}
+
+.kopf__lobby .etikett {
+  color: var(--schrift-3);
+}
+
+body:has(.lobby-shell[data-lobby-status='playing']) .kopf .kopf__nur-spiel:not([hidden]) {
+  display: inline-flex;
+}
+
+@media (max-width: 1239px) {
+  body:has(.lobby-shell[data-lobby-status='playing']) .reiter__tab.ist-bald {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .kopf__lobby {
+    min-width: 0;
+  }
+
+  .kopf__lobby strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 640px) {
+  body:has(.lobby-shell) .kopf .kopf__lobby {
+    display: none;
+  }
+
+  /* Nur das Zeichen bleibt sichtbar, der Text bleibt für Vorleser. */
+  .kopf .kopf__nur-spiel > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Einstellungen: rundes Teil im Tisch, wie der Ton-Schalter. */
+.kopf__knopf {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tisch-tief);
+  box-shadow: inset 0 2px 0 rgb(var(--schatten) / 0.13);
+  color: var(--schrift-2);
+  font-size: 19px;
+  transition: color 0.2s, scale 0.14s var(--feder);
+}
+
+.kopf__knopf:hover,
+.kopf__knopf[aria-expanded='true'] {
+  color: var(--schrift);
+}
+
+.kopf__knopf:active {
+  scale: 0.92;
+}
+
+@media (max-width: 899px) {
+  .app-header .kopf {
+    height: 74px;
+  }
+
+  .app-header .kopf .marke {
+    --g: 27px;
+    margin-top: 23px;
+  }
+
+  .app-header .reiter__tab {
+    padding: 30px 12px 10px;
+    font-size: 13px;
+  }
+
+  .app-header .ausgabe {
+    padding: 4px;
+  }
+
+  .app-header .ausgabe__text,
+  .reiter__schloss span {
+    display: none;
+  }
+}
+
+/* ---------- Mobile Leiste ----------
+   Unter 720 px wandern die Reiter nach unten: Trennkarten, die vom unteren Rand
+   aufragen. Die aktive steht ganz oben und trägt Zinnober. */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .app-header .header-inner {
+    padding-inline: 16px;
+  }
+
+  .app-header .kopf {
+    height: 66px;
+  }
+
+  .app-header .kopf .marke {
+    margin-top: 19px;
+  }
+
+  .app-header .kopf__rechts {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .app-header .reiter {
+    display: none;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    padding: 0 12px;
+    pointer-events: none;
+  }
+
+  .mobile-nav-item {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 11px 8px calc(19px + env(safe-area-inset-bottom, 0px));
+    border-radius: 14px 14px 0 0;
+    background: var(--papier);
+    color: var(--schrift-2);
+    font-weight: 800;
+    font-stretch: 108%;
+    font-size: 12px;
+    line-height: 1;
+    box-shadow: 0 -10px 18px -12px rgb(var(--schatten) / 0.45);
+    translate: 0 8px;
+    transition: translate 0.32s var(--feder), background 0.2s, color 0.2s;
+  }
+
+  .mobile-nav-item[aria-current='page'] {
+    translate: 0 0;
+    background: var(--zinnober);
+    color: var(--tinte);
+  }
+
+  .mobile-nav-item.is-placeholder {
+    color: var(--schrift-3);
+    cursor: default;
+  }
+
+  .mobile-nav-item.is-locked {
+    color: var(--schrift-3);
+    translate: 0 16px;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-header .kopf__rechts {
+    gap: 6px;
+  }
+
+  .app-header .tonknopf,
+  .app-header .kopf__knopf {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+    margin-top: 3px;
+  }
+}
+
+/* ---------- Gemeinsame Spielteile ---------- */
+
+/* Avatare sind Spielsteine (.stein). Farbe, Schrift und Randmuster kommen über
+   data-player-color (css/tokens.css → --c, --auf, --rn); hier nur die Größen. */
+.lobby-avatar {
+  --g: 34px;
+}
+
+.lobby-avatar.is-md {
+  --g: 42px;
+}
+
+.lobby-avatar.is-sm {
+  --g: 26px;
+}
+
+.lobby-avatar.is-xs {
+  --g: 22px;
+}
+
+/* Medaille: runde Plakette aus Metall mit Kante, Inhalt = Platzziffer.
+   Größe über font-size (em-basiert). */
+.medal {
+  --m: var(--medal-gold);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--m);
+  color: var(--tinte);
+  font-family: var(--druck);
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-stretch: 110%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0.16em 0 color-mix(in oklab, var(--m) 62%, #000);
+}
+
+.medal[data-medal='silver'] {
+  --m: var(--medal-silver);
+}
+
+.medal[data-medal='bronze'] {
+  --m: var(--medal-bronze);
+}
+
+/* Krone (Platz 1) und Pokal (Sieger): Bedienzeichen Z.krone / Z.pokal in Gold,
+   die Kante als harter Schatten. Größe über font-size. */
+.rank-crown,
+.trophy {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+  color: var(--rank-first);
+  filter: drop-shadow(0 1.5px 0 color-mix(in oklab, var(--gold) 56%, #000));
+}
+
+.rank-crown {
+  width: 1.15em;
+  height: 1.15em;
+  rotate: -13deg;
+  animation: plopp 0.4s var(--feder) both;
+}
+
+.trophy {
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--medal-gold);
+}
+
+.rank-crown .z,
+.trophy .z {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Animationen aus ----------
+   Einstellung „Animationen aus“ (html[data-animations="off"]) und „Bewegung reduzieren“:
+   alles läuft sofort durch, Dauerschleifen stehen, die Schmuck-Bewegungen des Systems
+   (Wortmarken-Puls, Münze) fallen ganz weg. Landen, Federn und Umdrehen sind damit
+   ebenfalls abgeschaltet (Dauer und Verzögerung null). */
+html[data-animations='off'] {
+  scroll-behavior: auto !important;
+}
+
+html[data-animations='off'] *,
+html[data-animations='off'] *::before,
+html[data-animations='off'] *::after {
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-animations='off'] .marke.puls *,
+html[data-animations='off'] .ausgabe.dreht .ausgabe__muenze {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .marke.puls *,
+  .ausgabe.dreht .ausgabe__muenze {
+    animation: none !important;
+  }
+}
+
+/* Sitzreihe: Lange Namen bleiben in ihrem Sitz und werden gekürzt, statt den Nachbarn zu überdecken. */
+.sitz__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Umgedrehte Karte: Die Vorderseite verschwindet zur Mitte der Drehung wirklich.
+   Manche Browser zeigen ihren Inhalt (z. B. den QR-Code) sonst gespiegelt durch die Rückseite. */
+.karte__vorn {
+  transition: visibility 0s linear 0.3s;
+}
+
+.karte.ist-verdeckt .karte__vorn {
+  visibility: hidden;
+}
+
+.karte__vorn > *,
+.karte__rueck > * {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Zeitrand auf Entweder-oder bei Nacht: Die untere Hälfte ist dann hell,
+   die cremefarbene Linie wäre darauf unsichtbar. Dunkle Linie, heller Läufer. */
+html[data-theme='dark'] .kartenplatz:has(.eo) > .zeitrand rect {
+  stroke: #15162b;
+}

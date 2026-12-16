@@ -1,0 +1,279 @@
+/* ==========================================================================
+   IMPULS · Szenen aus dem Mockup – unverändert übernommen aus design/quelle/szenen.css
+   (Szene 1 Spielen, Szene 2 Lobby, Szene 3+4 Am Tisch, Breiten). Regie und Deckel
+   gibt es nur im Mockup und fehlen hier. Diese Datei ist die Vorlage für Aufbau und
+   Maße aller Bildschirme; die Paketdateien hängen die App-Klassen daran an.
+   ========================================================================== */
+/* ---------- Szene 1 · Spielen ---------- */
+.held {
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 60px);
+  min-height: min(620px, calc(100vh - 150px)); padding: 16px 0 30px;
+}
+.held__etikett { display: inline-flex; align-items: center; gap: 9px; color: var(--schrift-2); margin-bottom: 20px; }
+.held__etikett i { width: 9px; height: 9px; border-radius: 50%; background: var(--zinnober); }
+.held__zeile { font-weight: 900; font-stretch: 125%; font-size: clamp(42px, 6.35vw, 108px); line-height: .88; letter-spacing: -.052em; }
+.held__zeile span { display: block; white-space: nowrap; }
+.held__punkt { display: inline-block; width: .2em; height: .2em; margin-left: .05em; border-radius: 50%; background: var(--zinnober); box-shadow: inset -.022em -.03em 0 rgba(0, 0, 0, .16); animation: punkt-huepft 4.5s var(--weich) 1.4s infinite; }
+@keyframes punkt-huepft { 0%, 9%, 100% { translate: 0 0; scale: 1 1; } 3% { translate: 0 -.5em; scale: .94 1.08; } 6% { translate: 0 0; scale: 1.25 .76; } 7.5% { translate: 0 -.1em; scale: 1 1; } }
+.held__unter { margin-top: 26px; max-width: 31em; font-size: clamp(16px, 1.3vw, 19.5px); font-weight: 500; line-height: 1.42; color: var(--schrift-2); text-wrap: pretty; }
+.held__unter b { color: var(--schrift); font-weight: 800; }
+.held__taten { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 16px 18px; }
+
+/* Die Hand: fünf echte Karten, gefächert. Der Fächer öffnet sich dort, wo der Zeiger steht:
+   Die Karten bleiben in ihrer Reihenfolge, die rechten rücken zur Seite, die gemeinte hebt sich. */
+.faecher { position: relative; height: clamp(360px, 37vw, 580px); }
+.faecher__k {
+  --w: clamp(165px, 17.2vw, 262px);
+  position: absolute; left: 50%; top: 7%; width: var(--w); margin-left: calc(var(--w) / -2);
+  transform-origin: 50% 215%;
+  transform: rotate(calc(var(--n) * 8.5deg + var(--schub, 0deg))) translateY(calc(var(--n) * var(--n) * 2px - var(--hub, 0px))) scale(var(--gr, 1));
+  transition: transform .5s cubic-bezier(.2, .9, .25, 1); z-index: calc(5 + var(--n));
+}
+.faecher__k.ist-oben { --hub: 7%; --gr: 1.03; }
+.ist-da .faecher__k { animation: faechern .9s var(--feder) backwards; animation-delay: calc(var(--start, 60ms) + 120ms + (var(--n) + 2) * 55ms); }
+@keyframes faechern { from { transform: rotate(-22deg) translateY(30%) scale(.9); opacity: 0; } 30% { opacity: 1; } }
+.faecher__stein { position: absolute; z-index: 20; }
+.faecher__stein:nth-of-type(1) { left: 6%; bottom: 3%; --g: 54px; rotate: -12deg; }
+.faecher__stein:nth-of-type(2) { left: 14%; bottom: -3%; --g: 54px; rotate: 9deg; }
+.faecher__stein:nth-of-type(3) { right: 4%; bottom: 9%; --g: 46px; rotate: 16deg; }
+.faecher .chip { position: absolute; z-index: 21; right: 12%; bottom: 3%; rotate: -10deg; }
+
+/* Reinschauen */
+.probe { margin-top: 34px; }
+.probe__kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-bottom: 18px; }
+.probe__kopf p { color: var(--schrift-2); font-weight: 500; font-size: 15.5px; }
+.einsatz {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 14px; padding: 28px 22px 24px; border-radius: 28px;
+  background: var(--tisch-tief); box-shadow: inset 0 4px 0 rgb(var(--schatten) / .13), inset 0 0 0 1.5px rgb(var(--schatten) / .05);
+  max-width: 880px; margin: 0 auto;
+}
+.modus-kurz {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 15px; max-width: 760px; margin: 26px auto 0;
+}
+.modus-kurz__farbe {
+  display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px; font-size: 27px; rotate: -5deg;
+  background: var(--f); color: var(--auf); box-shadow: 0 4px 0 color-mix(in oklab, var(--f) 64%, #000);
+  transition: background .3s;
+}
+.modus-kurz h3 { font-weight: 900; font-stretch: 112%; font-size: 19px; line-height: 1.1; letter-spacing: -.02em; }
+.modus-kurz p { margin-top: 3px; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--schrift-2); text-wrap: pretty; }
+.modus-kurz__regeln { grid-column: 1 / -1; display: none; padding: 14px 16px; border-radius: 14px; border: 1.5px dashed var(--linie); font-size: 14px; font-weight: 500; color: var(--schrift-2); }
+.modus-kurz__regeln.ist-da { display: block; }
+
+.auslage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(18px, 4vw, 54px); margin-top: 30px; }
+.auslage__mitte { position: relative; width: clamp(280px, 26vw, 360px); }
+.feldmarke {
+  position: absolute; inset: -14px -14px 26px; border: 2px dashed var(--linie); border-radius: 30px; pointer-events: none;
+}
+.feldmarke span { position: absolute; left: 50%; top: -8px; translate: -50% 0; padding: 0 9px; background: var(--tisch); color: var(--schrift-3); }
+.haufen { position: relative; justify-self: end; display: grid; justify-items: center; gap: 22px; }
+.haufen__karten { position: relative; width: clamp(110px, 11vw, 150px); }
+.haufen__karten .karte { cursor: pointer; }
+.haufen__karten .karte + .karte { position: absolute; inset: 0; }
+.haufen__karten .karte:nth-child(1) { rotate: 5deg; translate: 5px 7px; }
+.haufen__karten .karte:nth-child(2) { rotate: -3deg; translate: -3px 3px; }
+.haufen__karten .karte:nth-child(3) { rotate: 1deg; transition: translate .2s var(--feder), rotate .2s var(--feder); }
+.haufen:hover .karte:nth-child(3) { translate: 0 -8px; rotate: -3deg; }
+.haufen small { color: var(--schrift-3); }
+.auslage__taten { display: grid; justify-items: start; gap: 14px; }
+.auslage__taten .zaehler { color: var(--schrift-3); display: flex; align-items: center; gap: 10px; }
+.zaehler__punkte { display: inline-flex; gap: 5px; }
+.zaehler__punkte i { width: 8px; height: 8px; border-radius: 50%; background: var(--linie); transition: background .2s, scale .2s; }
+.zaehler__punkte i.an { background: var(--zinnober); scale: 1.25; }
+.zaehler__punkte i.war { background: var(--schrift-3); }
+/* Karte fliegt vom Stapel */
+.fliegt-rein { animation: geben .62s var(--weich) both; }
+@keyframes geben {
+  0% { translate: var(--von-x, -320px) var(--von-y, 30px); scale: .42; rotate: -9deg; }
+  100% { translate: 0 0; scale: 1; rotate: 0deg; }
+}
+.fliegt-raus { position: absolute !important; inset: 0 0 auto 0; animation: ablegen .5s var(--fall) forwards; pointer-events: none; }
+@keyframes ablegen { to { translate: 135% 12%; rotate: 16deg; opacity: 0; scale: .9; } }
+
+.filter {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 34px;
+  max-width: 1080px; margin: 30px auto 0; padding: 18px 22px; border-radius: 22px; border: 2px dashed var(--linie);
+}
+.filter__gruppe { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.filter__gruppe > .etikett { color: var(--schrift-3); margin-right: 5px; }
+.zaehlwerk { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 99px; background: var(--papier); box-shadow: 0 3px 0 var(--papier-kante); }
+.zaehlwerk button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 900; font-size: 17px; line-height: 1; color: var(--schrift-2); }
+.zaehlwerk button:hover { background: var(--papier-2); color: var(--schrift); }
+.zaehlwerk output { min-width: 5.4em; text-align: center; font-weight: 800; font-size: 13.5px; }
+
+/* ---------- Szene 2 · Lobby ---------- */
+.raumkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; padding: 14px 0 26px; }
+.raumkopf__name { display: grid; gap: 5px; }
+.raumkopf__name .etikett { color: var(--schrift-3); }
+.raumkopf h1 { font-weight: 900; font-stretch: 125%; font-size: clamp(30px, 3.6vw, 52px); line-height: .9; letter-spacing: -.045em; }
+.raumkopf .knopf--leise { margin-left: auto; }
+
+.raum { display: grid; grid-template-columns: 252px minmax(0, 1fr) 340px; gap: clamp(18px, 2.4vw, 34px); align-items: start; }
+.einladung { position: sticky; top: 16px; display: grid; gap: 16px; justify-items: center; }
+.einladung .karte { cursor: pointer; rotate: -2.5deg; transition: rotate .3s var(--feder); }
+.einladung .karte:hover { rotate: 0deg; }
+.einladung__vorn, .einladung__hinten { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 11cqw 9cqw 9cqw; text-align: center; }
+.einladung h3 { font-weight: 900; font-stretch: 118%; font-size: 8.2cqw; line-height: .95; letter-spacing: -.035em; }
+.einladung .qr { width: 74cqw; margin: 6.5cqw 0 5cqw; padding: 4cqw; border-radius: 4cqw; background: #fffdf5; }
+.einladung .qr svg { display: block; width: 100%; height: auto; }
+.einladung__vorn p, .einladung__hinten p { font-size: 4.6cqw; font-weight: 600; line-height: 1.25; opacity: .75; }
+.karte__rueck.einladung__seite { background: var(--papier); color: var(--schrift); --fk: var(--papier-kante); }
+.einladung__hinten { justify-content: center; gap: 5cqw; }
+.einladung__hinten .code .plaettchen { width: 10.5cqw; height: 13.6cqw; font-size: 6.8cqw; border-radius: 2.4cqw; background: var(--sonne); color: var(--tinte); box-shadow: 0 1cqw 0 color-mix(in oklab, var(--sonne) 64%, #000); }
+.einladung__link { width: 100%; padding: 3.4cqw 3cqw; border-radius: 3cqw; background: var(--tisch); font-weight: 700; font-size: 3.9cqw; overflow-wrap: anywhere; box-shadow: inset 0 2px 0 rgb(var(--schatten) / .14); }
+.einladung small { color: var(--schrift-3); text-align: center; }
+
+.aufbau { display: grid; gap: 30px; min-width: 0; }
+.aufbau__block > header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 15px; }
+.aufbau__block > header p { color: var(--schrift-2); font-size: 14.5px; font-weight: 500; }
+.sets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.set {
+  position: relative; display: grid; align-content: start; gap: 9px; padding: 15px 15px 16px; border-radius: 17px; text-align: left;
+  background: var(--papier); color: var(--schrift);
+  box-shadow: 0 5px 0 var(--papier-kante), 0 18px 18px -13px rgb(var(--schatten) / .45);
+  transition: translate .25s var(--feder), rotate .25s var(--feder), background .2s, color .2s, box-shadow .2s;
+}
+.set:hover { translate: 0 -3px; }
+.set[aria-checked="true"] { background: var(--gegen); color: var(--gegen-auf); box-shadow: 0 5px 0 var(--gegen-kante), 0 26px 20px -14px rgb(var(--schatten) / .55); translate: 0 -8px; rotate: -1.2deg; }
+.set[aria-checked="true"]::after { content: ""; position: absolute; right: 13px; top: 13px; width: 12px; height: 12px; border-radius: 50%; background: var(--zinnober); }
+.set__zahl { font-weight: 900; font-stretch: 125%; font-size: clamp(27px, 2.7vw, 40px); line-height: .85; letter-spacing: -.05em; }
+.set__zahl i { font-style: normal; font-stretch: 100%; font-size: .62em; margin: 0 .06em; opacity: .55; }
+.set__name { font-weight: 900; font-stretch: 100%; font-size: 16.5px; line-height: 1.05; }
+.set ul { display: grid; gap: 3px; font-size: 13px; font-weight: 600; line-height: 1.25; opacity: .78; }
+.set ul li { position: relative; padding-left: 12px; }
+.set ul li::before { content: ""; position: absolute; left: 0; top: .5em; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .6; }
+.set p { font-size: 13px; font-weight: 600; line-height: 1.3; opacity: .78; }
+.arten { display: flex; flex-wrap: wrap; gap: 8px; }
+.arten .wahl { padding: 11px 16px; font-size: 14.5px; font-weight: 800; }
+.arten .wahl small { font-weight: 700; opacity: .65; font-size: 12px; }
+.aufbau .einsatz { max-width: none; margin: 0; padding: 26px 18px 20px; gap: 20px 12px; }
+.aufbau .stapel { aspect-ratio: 5 / 5.2; }
+.feinheiten { display: none; flex-wrap: wrap; gap: 14px 30px; padding: 16px 18px; border-radius: 18px; border: 2px dashed var(--linie); }
+.feinheiten.ist-da { display: flex; animation: landen .45s var(--feder) backwards; }
+.startzeile { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.startzeile p { color: var(--schrift-2); font-size: 14.5px; font-weight: 600; }
+.startzeile p b { color: var(--schrift); }
+
+.tischrunde {
+  position: sticky; top: 16px; padding: 18px 14px 16px; border-radius: 20px;
+  background: var(--papier); box-shadow: 0 5px 0 var(--papier-kante), 0 24px 30px -20px rgb(var(--schatten) / .55);
+}
+.tischrunde__kopf { display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px 12px; }
+.tischrunde__kopf h2 { font-weight: 900; font-stretch: 125%; font-size: 19px; line-height: 1; letter-spacing: -.03em; }
+.tischrunde__kopf span { color: var(--schrift-3); }
+.plaetze { display: grid; gap: 2px; }
+.platz { display: flex; align-items: center; gap: 13px; padding: 9px 8px 11px; border-radius: 13px; }
+.platz + .platz { border-top: 1.5px dashed var(--linie); border-radius: 0; }
+.platz .stein { --g: 46px; }
+.platz__name { font-family: var(--hand); font-weight: 700; font-size: 23px; line-height: 1; font-variation-settings: "BNCE" 10, "INFM" 28; }
+.platz__rolle { margin-left: auto; font-size: 9.5px; padding: 3px 7px; border-radius: 99px; background: var(--gegen); color: var(--gegen-auf); }
+.platz__rolle.host { background: var(--sonne); color: var(--tinte); }
+.platz.ist-neu .stein { animation: stein-faellt .7s var(--feder) both; }
+.platz.ist-neu .platz__name { animation: landen .5s var(--feder) .15s backwards; }
+@keyframes stein-faellt { 0% { translate: 0 -90px; opacity: 0; scale: 1.3; } 55% { translate: 0 0; opacity: 1; scale: 1.12 .84; } 75% { translate: 0 -9px; scale: .97 1.05; } 100% { translate: 0 0; scale: 1; } }
+.platz.ist-frei { color: var(--schrift-3); font-weight: 600; font-size: 14px; }
+.farbwahl { margin-top: 14px; padding: 14px 6px 2px; border-top: 1.5px dashed var(--linie); }
+.farbwahl .etikett { color: var(--schrift-3); display: block; margin-bottom: 11px; }
+.farbwahl__steine { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px 6px; justify-items: center; }
+.farbwahl button { border-radius: 50%; transition: translate .2s var(--feder); }
+.farbwahl button:hover { translate: 0 -3px; }
+.farbwahl button .stein { --g: 36px; }
+.farbwahl button[aria-checked="true"] { translate: 0 -5px; }
+.farbwahl button[aria-checked="true"] .stein { outline: 3px solid var(--schrift); outline-offset: 3px; }
+.farbwahl button[disabled] { opacity: .28; cursor: not-allowed; }
+
+/* ---------- Szene 3 + 4 · Am Tisch ---------- */
+.spiel { display: grid; grid-template-columns: auto minmax(0, 1fr) 344px; gap: clamp(16px, 2vw, 30px); align-items: start; padding-top: 4px; }
+.spiel > .anleitung, .spiel > .wertung { position: sticky; top: 16px; }
+.mitte { min-width: 0; display: grid; gap: 22px; justify-items: center; }
+.mitte__kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; width: 100%; max-width: 860px; min-height: 48px; }
+/* Die Karte richtet sich nach der Bildschirmhöhe: Karte, Zug und Sitzreihe bleiben auf einen Blick. */
+.buehne { --kb: clamp(292px, calc((100dvh - 300px) * .714), 400px); display: grid; grid-template-columns: minmax(250px, var(--kb)) minmax(250px, 344px); gap: clamp(22px, 3.4vw, 50px); align-items: center; justify-content: center; width: 100%; }
+.buehne__karte { position: relative; }
+.buehne__seite { display: grid; gap: 34px; align-content: center; min-width: 0; }
+.sitzreihe { display: grid; gap: 14px; width: 100%; padding: 0 4px; }
+.sitzreihe__stand { color: var(--schrift-3); }
+.sitzreihe__stand b { color: var(--schrift); }
+.rundenfuss { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+/* Auflösung Doppelgänger */
+.frage { display: grid; grid-template-columns: clamp(150px, 15vw, 212px) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: center; width: 100%; max-width: 900px; }
+.frage .karte { rotate: -4deg; }
+.frage__rechts { display: grid; gap: 14px; }
+.frage__titel { color: var(--schrift-3); display: flex; align-items: center; gap: 10px; }
+.frage__titel .stein { --g: 24px; }
+.faelschungen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; width: 100%; max-width: 900px; }
+/* Ein einzelner Zettel am Ende liegt mittig, nicht verloren links. */
+.faelschungen > .zettel:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); }
+.block-titel { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 900px; margin-bottom: -10px; color: var(--schrift-3); }
+.block-titel::after { content: ""; flex: 1; border-top: 1.5px dashed var(--linie); }
+.mitte .auswertung { max-width: 900px; }
+.wartet { opacity: 0; pointer-events: none; }
+.zeigt { animation: landen .55s var(--feder) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+
+/* ---------- Breiten ---------- */
+@media (max-width: 1239px) {
+  .spiel { grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto 1fr; }
+  .spiel > .mitte { grid-column: 1; grid-row: 1 / span 2; }
+  .seitenreiter { display: flex; grid-column: 2; grid-row: 1; }
+  .spiel > .anleitung, .spiel > .wertung { grid-column: 2; grid-row: 2; }
+  .spiel > .anleitung { width: auto !important; display: none; }
+  .spiel > .anleitung .anleitung__ruecken { display: none; }
+  .spiel > .anleitung .anleitung__blatt { width: auto; opacity: 1; pointer-events: auto; transform: none; }
+  .spiel > .anleitung .anleitung__zu { display: none; }
+  .spiel[data-seite="regeln"] > .anleitung { display: block; }
+  .spiel[data-seite="regeln"] > .wertung { display: none; }
+  .raum { grid-template-columns: 210px minmax(0, 1fr) 300px; }
+  .sets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .buehne { grid-template-columns: minmax(230px, min(320px, var(--kb))) minmax(230px, 320px); gap: 24px; }
+  /* Im Spiel wird der Kopf knapp: Das Schloss bleibt, der Satz dazu geht. */
+  body[data-im-spiel] .reiter__tab.ist-bald, .reiter__schloss span, .kopf__lobby .etikett:first-child { display: none; }
+}
+@media (max-width: 899px) {
+  .kopf { height: 74px; }
+  .kopf .marke { --g: 27px; margin-top: 23px; }
+  .reiter__tab { padding: 30px 12px 10px; font-size: 13px; }
+  .ausgabe__text { display: none; }
+  .ausgabe { padding: 4px; }
+  .held { grid-template-columns: 1fr; min-height: 0; gap: 10px; }
+  .held__zeile { font-size: clamp(40px, 12.4vw, 92px); }
+  .faecher { height: clamp(330px, 78vw, 520px); order: 2; }
+  .faecher__k { --w: clamp(150px, 38vw, 230px); }
+  .einsatz { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 8px; padding: 22px 12px 16px; border-radius: 22px; }
+  .stapel { padding: 8px; border-radius: 10px; }
+  .stapel__name { font-size: 11.5px; }
+  .stapel__zahl { font-size: 10px; }
+  .auslage { grid-template-columns: 1fr; justify-items: center; gap: 26px; }
+  .haufen { display: none; }
+  .auslage__taten { justify-items: center; grid-auto-flow: row; }
+  .spiel { grid-template-columns: minmax(0, 1fr); }
+  .spiel > .mitte, .seitenreiter, .spiel > .anleitung, .spiel > .wertung { grid-column: 1; grid-row: auto; position: static; }
+  .buehne { grid-template-columns: minmax(0, 360px); }
+  .raum { grid-template-columns: minmax(0, 1fr); }
+  .einladung, .tischrunde { position: static; }
+  .einladung .karte { max-width: 250px; }
+  .frage { grid-template-columns: 110px minmax(0, 1fr); gap: 18px; }
+  .faelschungen { grid-template-columns: 1fr; }
+  .faelschungen > .zettel:last-child:nth-child(odd) { width: 100%; }
+  .auswertung__zeile { grid-template-columns: minmax(0, 1fr) auto; }
+  .auswertung__gruende { grid-column: 1 / -1; grid-row: 2; }
+  .regie__titel, .regie button span { display: none; }
+  .kopf__lobby span, .reiter__schloss span { display: none; }
+  .sitzreihe { max-width: 420px; justify-self: center; }
+  .uhr { right: -6px; }
+}
+@media (max-width: 520px) {
+  .reiter__tab.ist-bald { display: none; }
+  .kopf { gap: 8px; }
+  .kopf__links { gap: 10px; }
+  .kopf__rechts { gap: 6px; }
+  .tonknopf { width: 34px; height: 34px; font-size: 17px; margin-top: 3px; }
+  .einsatz { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .stapel__name { display: none; }
+  .stapel { aspect-ratio: 1; grid-template-rows: 1fr; }
+  .stapel__zahl { display: none; }
+  .stapel .z { width: 62%; }
+  .sets { grid-template-columns: 1fr 1fr; }
+  .held__taten .knopf--gross { width: 100%; }
+  .beitritt { width: 100%; justify-content: space-between; }
+}

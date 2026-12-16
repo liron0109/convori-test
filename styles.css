@@ -1,0 +1,1293 @@
+/*
+ * Alte Basis-Tokens: zentral auf das Designsystem umgeleitet (design/system/impuls.css).
+ * Noch nicht umgebaute Altteile liegen damit in der neuen Farbwelt; Tag/Nacht regelt
+ * data-ausgabe am <html>, darum gibt es hier keinen Dunkel-Block mehr.
+ */
+:root {
+  --font-script: var(--druck);
+  --font-serif: var(--druck);
+  --font-sans: var(--druck);
+
+  --bg-page: var(--tisch-grund);
+  --bg-header: var(--tisch-grund);
+  --bg-surface: var(--papier);
+  --bg-surface-soft: var(--papier-2);
+
+  --border-subtle: var(--linie);
+  --border-strong: var(--schrift-3);
+
+  --text-primary: var(--schrift);
+  --text-secondary: var(--schrift-2);
+  --text-muted: var(--schrift-3);
+
+  --accent-petrol: var(--gegen);
+  --accent-petrol-hover: var(--gegen);
+  --accent-petrol-text: var(--gegen-auf);
+  --accent-petrol-soft: var(--papier-2);
+  --accent-petrol-border: var(--papier-kante);
+
+  --accent-amber: var(--zinnober);
+  --accent-amber-bright: var(--sonne);
+  --accent-amber-soft: color-mix(in oklab, var(--sonne) 22%, var(--papier));
+  --accent-amber-border: color-mix(in oklab, var(--sonne) 55%, var(--papier));
+
+  --accent-slate: var(--schrift-2);
+
+  --wordmark-color: var(--schrift);
+
+  /* Karten & SVG-Muster: alles Karton */
+  --card-slate-bg: var(--papier);
+  --card-slate-border: var(--papier-kante);
+  --pat-slate-1: var(--papier-2);
+  --pat-slate-2: var(--tisch-tief);
+  --pat-slate-line: var(--schrift-3);
+
+  --card-petrol-bg: var(--papier);
+  --card-petrol-border: var(--papier-kante);
+  --pat-petrol-1: var(--papier-2);
+  --pat-petrol-2: var(--tisch-tief);
+  --pat-petrol-line: var(--schrift-3);
+
+  --card-amber-bg: var(--papier);
+  --card-amber-border: var(--papier-kante);
+  --pat-amber-1: var(--papier-2);
+  --pat-amber-2: var(--tisch-tief);
+  --pat-amber-line: var(--schrift-3);
+
+  --card-radar-bg: var(--papier);
+  --card-radar-border: var(--papier-kante);
+  --pat-radar-1: var(--papier-2);
+  --pat-radar-2: var(--tisch-tief);
+  --pat-radar-line: var(--schrift-3);
+
+  --card-history-bg: var(--papier);
+  --card-history-border: var(--papier-kante);
+  --pat-history-1: var(--papier-2);
+  --pat-history-2: var(--tisch-tief);
+  --pat-history-line: var(--schrift-3);
+
+  --card-top3-bg: var(--papier);
+  --card-top3-border: var(--papier-kante);
+  --pat-top3-1: var(--papier-2);
+  --pat-top3-2: var(--tisch-tief);
+  --pat-top3-line: var(--schrift-3);
+
+  /* Tages-Challenge: Gegenfarbe */
+  --challenge-bg: var(--gegen);
+  --challenge-bg-done: var(--gegen);
+  --challenge-border: color-mix(in oklab, var(--gegen-auf) 14%, transparent);
+  --challenge-text: var(--gegen-auf);
+  --challenge-text-soft: color-mix(in oklab, var(--gegen-auf) 80%, transparent);
+  --challenge-text-muted: color-mix(in oklab, var(--gegen-auf) 60%, transparent);
+  --challenge-surface-inset: color-mix(in oklab, var(--gegen-auf) 9%, transparent);
+  --challenge-track: color-mix(in oklab, var(--gegen-auf) 18%, transparent);
+  --challenge-fill: var(--sonne);
+  --challenge-amber: var(--sonne);
+  --pat-challenge-1: color-mix(in oklab, var(--gegen-auf) 5%, transparent);
+  --pat-challenge-2: color-mix(in oklab, var(--sonne) 8%, transparent);
+  --pat-challenge-line: color-mix(in oklab, var(--gegen-auf) 11%, transparent);
+
+  --success-bg: color-mix(in oklab, var(--plus) 12%, var(--papier));
+  --success-border: color-mix(in oklab, var(--plus) 40%, var(--papier));
+  --success-text: var(--plus);
+
+  /* Kante statt Schwebeschatten (Regel 2) */
+  --shadow-card: 0 3px 0 var(--papier-kante), 0 12px 16px -10px rgb(var(--schatten) / .35);
+  --shadow-challenge: 0 4px 0 var(--gegen-kante), 0 16px 22px -10px rgb(var(--schatten) / .5);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+}
+
+/* ===== Seitenrahmen ===== */
+
+.app-shell {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 22px 24px 80px;
+}
+
+/* ===== Accessibility ===== */
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
+
+/* ===== Responsive Breakpoints ===== */
+
+@media (max-width: 719px) {
+  .app-shell {
+    padding: 18px 16px 96px;
+  }
+}
+
+/* =========================================================================
+ * HAUPTREITER „SPIELEN“ – Kontrastreiches Runden- & Karten-Layout
+ * Visuell klar vom ruhigen Editorial-Look („Heute“) abgesetzt
+ * ========================================================================= */
+
+.play-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.play-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  --play-accent: var(--mode-entweder-oder);
+  --play-card-bg: #121821;
+  --play-card-surface: #1b2431;
+  --play-card-surface-strong: #232f40;
+  --play-card-border: rgba(255, 255, 255, 0.12);
+  --play-card-text: #f8fafc;
+  --play-card-text-soft: rgba(248, 250, 252, 0.8);
+  --play-card-text-muted: rgba(248, 250, 252, 0.56);
+}
+
+/* Format-spezifische Akzente: Farbwerte nur aus css/tokens.css (Modusfarben).
+   data-accent/data-active-accent tragen den accentKey aus PLAY_FORMATS;
+   ein zusätzliches data-mode (z. B. Finales) hat Vorrang. */
+
+.play-view[data-active-accent='coral'],
+[data-accent='coral'] { --play-accent: var(--mode-entweder-oder); }
+
+.play-view[data-active-accent='amber'],
+[data-accent='amber'] { --play-accent: var(--mode-nischen-top-3); }
+
+.play-view[data-active-accent='crimson'],
+[data-accent='crimson'] { --play-accent: var(--mode-bida); }
+
+.play-view[data-active-accent='indigo'],
+[data-accent='indigo'] { --play-accent: var(--mode-grenze-ziehen); }
+
+.play-view[data-active-accent='violet'],
+[data-accent='violet'] { --play-accent: var(--mode-advocatus-diaboli); }
+
+.play-view[data-active-accent='emerald'],
+[data-accent='emerald'] { --play-accent: var(--mode-overrated-underrated); }
+
+.play-view[data-active-accent='sky'],
+[data-accent='sky'] { --play-accent: var(--mode-doppelgaenger); }
+
+.play-view[data-active-accent='pink'],
+[data-accent='pink'] { --play-accent: var(--mode-match-me); }
+
+.play-view[data-active-accent='orange'],
+[data-accent='orange'] { --play-accent: var(--mode-beste-antwort); }
+
+.play-view[data-active-accent='teal'],
+[data-accent='teal'] { --play-accent: var(--mode-skalen-ranking); }
+
+.play-view[data-mode],
+[data-mode] {
+  --play-accent: var(--mode-color);
+}
+
+/* Zweitfarbe für zweigeteilte Kartenmuster (Standard = Akzent) */
+.play-view[data-active-accent='coral'],
+[data-accent='coral'] { --play-accent-alt: var(--mode-entweder-oder-alt); }
+.play-view[data-active-accent='emerald'],
+[data-accent='emerald'] { --play-accent-alt: var(--mode-overrated-underrated-alt); }
+.play-view[data-active-accent='violet'],
+[data-accent='violet'] { --play-accent-alt: var(--mode-advocatus-diaboli-alt); }
+
+/* Weiche Varianten werden dort neu berechnet, wo der Akzent gesetzt wird */
+.play-view,
+[data-accent],
+[data-mode] {
+  --play-accent-soft: color-mix(in srgb, var(--play-accent) 17%, transparent);
+  --play-accent-border: color-mix(in srgb, var(--play-accent) 50%, transparent);
+}
+
+/* ----- Interaktiver Karten-Stapel (Hauptbereich) ----- */
+
+.play-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 6px;
+}
+
+.play-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 360px;
+  padding: 24px 26px 22px;
+  border-radius: 26px;
+  background: var(--play-card-bg);
+  color: var(--play-card-text);
+  border: 1.5px solid var(--play-card-border);
+  box-shadow: 0 22px 48px rgba(10, 15, 24, 0.28),
+    0 4px 14px rgba(10, 15, 24, 0.16);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+
+.play-card.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.play-card.is-flying-out {
+  transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+}
+
+.play-twist-section {
+  position: relative;
+  z-index: 1;
+}
+
+/* 1. Entweder-oder: Klare 50/50-Gegenüberstellung (Links Koralle vs. Rechts Türkis) */
+.play-card--entweder_oder {
+  background: linear-gradient(90deg, #1b141a 0%, #15141c 49.5%, #111b1e 50.5%, #0e1e21 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.play-card--entweder_oder .play-dual-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  min-height: 196px;
+}
+
+.play-card--entweder_oder .play-option-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 22px;
+  border-radius: 0;
+  border: none;
+}
+
+.play-card--entweder_oder .play-option-tile--a {
+  background-color: rgba(42, 22, 26, 0.9);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 107, 87, 0.08) 0px,
+    rgba(255, 107, 87, 0.08) 1.5px,
+    transparent 1.5px,
+    transparent 14px
+  );
+  border-right: 1.5px solid rgba(255, 255, 255, 0.16);
+  padding-right: 38px;
+}
+
+.play-card--entweder_oder .play-option-tile--a .play-option-tag {
+  color: #ff8573;
+}
+
+.play-card--entweder_oder .play-option-tile--b {
+  background-color: rgba(13, 34, 38, 0.9);
+  background-image: radial-gradient(
+    rgba(45, 212, 191, 0.16) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 14px 14px;
+  padding-left: 38px;
+}
+
+.play-card--entweder_oder .play-option-tile--b .play-option-tag {
+  color: #5eead4;
+}
+
+.play-card--entweder_oder .play-option-divider {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  z-index: 3;
+}
+
+.play-card--entweder_oder .play-option-divider span {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border: 3px solid #121821;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* 2. Nischen-Top-3: Podest in Gold/Silber/Bronze (--medal-*) */
+.play-card--nischen_top_3 {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--play-accent) 8%, var(--play-card-bg)) 0%,
+    var(--play-card-bg) 65%,
+    color-mix(in srgb, var(--play-accent) 10%, var(--play-card-bg)) 100%
+  );
+  border-color: color-mix(in srgb, var(--play-accent) 30%, transparent);
+}
+
+.play-podium-rank {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.play-rank-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  --pip-color: var(--medal-gold);
+  border: 1px solid var(--pip-color);
+  background: var(--pip-color);
+  color: var(--play-card-bg);
+}
+
+.play-rank-pip.is-1 {
+  width: 34px;
+  height: 32px;
+}
+
+.play-rank-pip.is-2 {
+  --pip-color: var(--medal-silver);
+  width: 30px;
+  height: 25px;
+}
+
+.play-rank-pip.is-3 {
+  --pip-color: var(--medal-bronze);
+  width: 30px;
+  height: 21px;
+}
+
+/* 3. Bin ich das Arschloch?: Tiefes Karmesin-Anthrazit & Editorial-Zitat */
+.play-card--bida {
+  background: linear-gradient(155deg, #1e1118 0%, #151015 62%, #1d1016 100%);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+.play-bida-quote {
+  position: relative;
+  padding-left: 18px;
+  border-left: 3px solid rgba(244, 63, 94, 0.65);
+}
+
+.play-bida-mark {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 2.3rem;
+  line-height: 0.7;
+  color: rgba(251, 113, 133, 0.75);
+  margin-bottom: 6px;
+}
+
+.play-card--bida .play-main-text--scenario {
+  font-family: var(--font-serif);
+  font-size: clamp(1.16rem, 2.5vw, 1.46rem);
+  font-weight: 500;
+  line-height: 1.5;
+  color: #fff5f7;
+}
+
+.play-vote-pill.is-bda {
+  border-color: rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+}
+
+.play-vote-pill.is-nda {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+.play-vote-pill.is-asa {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fcd34d;
+}
+
+.play-vote-pill.is-kah {
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+
+/* 4. Wo ziehst du die Grenze?: Indigo-Tönung (--play-accent) & Skala */
+.play-card--grenze_ziehen {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--play-accent) 10%, var(--play-card-bg)) 0%,
+    var(--play-card-bg) 65%,
+    color-mix(in srgb, var(--play-accent) 14%, var(--play-card-bg)) 100%
+  );
+  border-color: color-mix(in srgb, var(--play-accent) 34%, transparent);
+}
+
+.play-scale-visual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.play-scale-end {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--play-accent) 60%, var(--play-card-text));
+}
+
+.play-scale-line {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--play-accent) 28%, transparent),
+    color-mix(in srgb, var(--play-accent) 85%, transparent),
+    color-mix(in srgb, var(--play-accent) 28%, transparent)
+  );
+}
+
+.play-scale-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--play-card-text);
+  border: 3px solid var(--play-accent);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--play-accent) 75%, transparent);
+}
+
+/* 5. Advocatus Diaboli: Hot-Take-Glut (Violett + Feuer-Orange) */
+.play-card--advocatus_diaboli {
+  background: linear-gradient(155deg, #1b1126 0%, #150e1c 58%, #211314 100%);
+  border-color: rgba(249, 115, 22, 0.32);
+}
+
+.play-card--advocatus_diaboli .play-timer-box {
+  background: rgba(18, 12, 24, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+/* 6. Overrated / Underrated: Tiefes Smaragd-Schiefer & klares Poster-Layout */
+.play-card--overrated_underrated {
+  background: linear-gradient(155deg, #0d1c18 0%, #0f171a 60%, #14161e 100%);
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.play-card--overrated_underrated .play-term-text {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.play-card--overrated_underrated .play-thumb-cue {
+  background: rgba(15, 23, 30, 0.86);
+}
+
+/* 7. Der Doppelgänger: Tiefes Eisblau-Obsidian & Masken-Kontrast */
+.play-card--doppelgaenger {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--mode-doppelgaenger) 8%, var(--play-card-bg)) 0%,
+    var(--play-card-bg) 60%,
+    color-mix(in srgb, var(--mode-doppelgaenger) 12%, var(--play-card-bg)) 100%
+  );
+  border-color: color-mix(in srgb, var(--mode-doppelgaenger) 34%, transparent);
+}
+
+/* 8. Match Me If You Can: Tiefes Beeren-Anthrazit & Pool-Chips */
+.play-card--match_me {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--mode-match-me) 10%, var(--play-card-bg)) 0%,
+    var(--play-card-bg) 60%,
+    color-mix(in srgb, var(--mode-match-me) 12%, var(--play-card-bg)) 100%
+  );
+  border-color: color-mix(in srgb, var(--mode-match-me) 34%, transparent);
+}
+
+/* 9. Beste Antwort: Warmes Bühnen-Kupfer & Spotlight-Kontrast */
+.play-card--beste_antwort {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--mode-beste-antwort) 10%, var(--play-card-bg)) 0%,
+    var(--play-card-bg) 60%,
+    color-mix(in srgb, var(--mode-beste-antwort) 12%, var(--play-card-bg)) 100%
+  );
+  border-color: color-mix(in srgb, var(--mode-beste-antwort) 36%, transparent);
+}
+
+/* 10. Skalen-Ranking: Tiefes Petrol-Graphit & 1–10-Pole */
+.play-card--skalen_ranking {
+  background: linear-gradient(155deg, #0b1f1e 0%, #101819 60%, #0d2322 100%);
+  border-color: rgba(20, 184, 166, 0.36);
+}
+
+.play-card-format-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--play-accent);
+  color: #0d131b;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.play-card-counter {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--play-card-text-muted);
+  white-space: nowrap;
+}
+
+.play-main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.play-main-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.3rem, 3vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.play-main-text--scenario {
+  font-size: clamp(1.12rem, 2.4vw, 1.42rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* ----- Entweder-oder (Option A / Option B) ----- */
+
+.play-dual-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.play-option-tile {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--play-card-surface);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.play-option-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--play-accent);
+  margin-bottom: 6px;
+}
+
+.play-option-text {
+  margin: 0;
+  font-size: clamp(1.06rem, 2.3vw, 1.28rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.play-option-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -14px 0;
+  z-index: 2;
+}
+
+.play-option-divider span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--play-accent);
+  color: #0e141c;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* ----- BIDA & Grenze ziehen ----- */
+
+.play-vote-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.play-vote-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 6px;
+  border-radius: 10px;
+  background: var(--play-card-surface);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--play-card-text-soft);
+}
+
+.play-mechanic-cue {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--play-accent-soft);
+  border: 1px solid var(--play-accent-border);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* ----- Advocatus Diaboli: 60s Countdown-Timer ----- */
+
+.play-timer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--play-card-surface);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease;
+}
+
+.play-timer-box.is-running {
+  border-color: var(--play-accent);
+}
+
+.play-timer-box.is-urgent {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.play-timer-box.is-finished {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.play-timer-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.play-timer-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--play-card-text-muted);
+}
+
+.play-timer-readout {
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.play-timer-box.is-urgent .play-timer-readout,
+.play-timer-box.is-finished .play-timer-readout {
+  color: #fca5a5;
+}
+
+.play-timer-track {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.play-timer-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--play-accent);
+  transition: width 0.3s linear;
+}
+
+.play-timer-box.is-urgent .play-timer-fill,
+.play-timer-box.is-finished .play-timer-fill {
+  background: #ef4444;
+}
+
+.play-timer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.play-timer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.play-timer-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.play-timer-btn.is-primary {
+  background: var(--play-accent);
+  border-color: var(--play-accent);
+  color: #0e141c;
+}
+
+.play-timer-btn.is-primary:hover {
+  filter: brightness(1.06);
+}
+
+/* ----- Overrated / Underrated ----- */
+
+.play-main-content--term {
+  align-items: center;
+  text-align: center;
+  padding: 16px 0;
+}
+
+.play-term-text {
+  margin: 0;
+  font-size: clamp(1.7rem, 4.4vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: #ffffff;
+}
+
+.play-thumbs-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.play-thumb-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--play-card-surface);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.play-thumb-cue.is-up {
+  color: #34d399;
+}
+
+.play-thumb-cue.is-neutral {
+  color: #cbd5e1;
+}
+
+.play-thumb-cue.is-down {
+  color: #fb7185;
+}
+
+/* ----- Diskussions-Twist (Rückseite / Aufklappbar) ----- */
+
+.play-twist-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 14px;
+}
+
+.play-twist-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px dashed var(--play-accent-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.play-twist-toggle:hover {
+  background: var(--play-accent-soft);
+}
+
+.play-twist-panel {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--play-card-surface-strong);
+  border-left: 3px solid var(--play-accent);
+}
+
+.play-twist-text {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+  line-height: 1.48;
+  color: var(--play-card-text);
+}
+
+/* ----- Responsive Anpassungen für „Spielen“ ----- */
+
+@media (max-width: 760px) {
+  .play-card {
+    min-height: 330px;
+    padding: 20px 18px 18px;
+  }
+
+  .play-card--entweder_oder .play-dual-options {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .play-option-tile--a {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 20px 18px 28px;
+  }
+
+  .play-option-tile--b {
+    padding: 28px 18px 20px;
+  }
+
+  .play-vote-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ----- Synchronisierter Runden-Timer & Abgabe-Fortschritt (Phase: input) ----- */
+
+.lobby-eo-stage,
+.lobby-eo-reveal-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.lobby-eo-check-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  background: transparent;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.lobby-eo-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.lobby-eo-timeout-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.lobby-eo-submit-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ----- Eingeloggt-Wartezustand & Zuschauer ----- */
+
+.lobby-locked-card {
+  border-color: var(--success-border);
+  background: var(--bg-surface);
+}
+
+.lobby-locked-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lobby-locked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lobby-privacy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lobby-locked-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-surface-soft);
+}
+
+.lobby-locked-estimate {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.lobby-locked-wait-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.lobby-spectator-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.lobby-eo-bar-value {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----- Generisches Scoreboard ----- */
+
+.lobby-score-delta {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.lobby-score-delta.is-pos {
+  background: rgba(22, 163, 74, 0.16);
+  color: #15803d;
+}
+
+[data-theme='dark'] .lobby-score-delta.is-pos {
+  color: #4ade80;
+}
+
+.lobby-score-delta.is-neg {
+  background: rgba(225, 29, 72, 0.15);
+  color: #be123c;
+}
+
+[data-theme='dark'] .lobby-score-delta.is-neg {
+  color: #fb7185;
+}
+
+.lobby-score-delta.is-zero {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+/* ----- Offene Diskussionsphase & Übergang ----- */
+
+.lobby-discussion-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lobby-discussion-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-petrol-soft);
+  border: 1px solid var(--accent-petrol-border);
+  color: var(--accent-petrol);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.lobby-discussion-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.lobby-discussion-twist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lobby-twist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lobby-twist-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.lobby-twist-reveal-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--accent-amber-soft);
+  border: 1px solid var(--accent-amber-border);
+}
+
+.lobby-twist-reveal-box p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.lobby-discussion-actions {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .lobby-eo-submit-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lobby-eo-submit-btn {
+    width: 100%;
+  }
+}
+
+/* =========================================================================
+ * Overrated / Underrated – Mehrspieler-Phasen, Plädoyer, Jury & Auswertung
+ * ========================================================================= */
+
+/* ----- Sprecher-Wahl, Plädoyer & Warte-Karten ----- */
+
+/* ----- Gesamtauswertung (Reveal) ----- */
+
+/* ==========================================================================
+   Nischen-Top-3 – Mehrspieler-Modus (Settings, Eingabe, Pool, Review, Reveal)
+   ========================================================================== */
+
+/* Phase 2: Spotlight Mini-Aufgabe */
+
+/* Phase 2: Pool-Modus */
+
+/* Phase 3: Sinngemäß-Freigabe */
+
+/* Reveal: Spotlight Podium, Mini-Aufgabe, Rater-Treffer, Andere Top 3 */
+
+/* Diskussionsphase: Aufklappbare Listen der anderen Spieler */
+
+@media (max-width: 760px) {
+  .lobby-top3-variant-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================================
+ * „Wo ziehst du die Grenze?“ – Karten-Metadaten, Phase 1 Eingabe & Skalen-Reveal
+ * ========================================================================= */
+
+.play-scale-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.play-scale-unit-pill,
+.play-scale-range-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--play-card-text-soft);
+  background: color-mix(in srgb, var(--play-accent) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--play-accent) 40%, transparent);
+}
+
+.play-scale-unit-pill strong {
+  color: var(--play-card-text);
+  font-weight: 700;
+}
+
+.play-scale-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.play-scale-form-grid {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Einblenden (wird auch von BIDA Stufe 2 genutzt) */
+@keyframes gzStage2In {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .play-scale-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================================
+ * „Advocatus Diaboli“ – Multiplayer-Durchgang, Vorbereitung, Plädoyer,
+ * Geheime 0–3 Bewertung, Transparentes Einzel-Reveal & Runden-Übersicht
+ * ========================================================================= */
+
+/* Redner-Reihenfolge Strip */
+
+/* Phase C: Geheime Bewertung 0–3 */
+
+/* Phase D: Transparentes Einzel-Reveal */
+
+/* Runden-Abschluss: Übersicht aller Takes & Punkte */
+
+/* =========================================================================
+ * Quick-Modus (5×1) & Nischen-Top-3 Anonymes Best-of-3-Voting
+ * ========================================================================= */
+
+/* =========================================================================
+ * Spiel-Presets, Finale-Auswahl, Top-3 Gruppen-Ranking & Alle 3 Finals
+ * ========================================================================= */
+
+@media (max-width: 820px) {
+  .lobby-top3-variant-grid.is-three-col {
+    grid-template-columns: 1fr;
+  }
+  .lobby-gd-versus-grid {
+    grid-template-columns: 1fr;
+  }
+  .lobby-gd-vs-badge {
+    justify-self: center;
+  }
+}
+
+/* =========================================================================
+ * Match Me If You Can – Freitext-Eingabe & „Weitere bekannte Beispiele“
+ * ========================================================================= */
+
